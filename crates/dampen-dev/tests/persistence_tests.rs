@@ -13,7 +13,7 @@ fn test_load_or_default_missing_file() {
 
     assert_eq!(state.width, 800);
     assert_eq!(state.height, 600);
-    assert_eq!(state.maximized, false);
+    assert!(!state.maximized);
 }
 
 #[test]
@@ -43,7 +43,7 @@ fn test_load_or_default_valid_file() {
         assert_eq!(state.height, 768);
         assert_eq!(state.x, Some(100));
         assert_eq!(state.y, Some(200));
-        assert_eq!(state.maximized, true);
+        assert!(state.maximized);
 
         // Cleanup
         let _ = fs::remove_file(&path);

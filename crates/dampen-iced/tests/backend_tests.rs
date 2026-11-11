@@ -1,5 +1,6 @@
 //! Unit tests for IcedBackend trait implementations
 
+#![allow(clippy::assertions_on_constants)]
 #[allow(deprecated)]
 use dampen_core::Backend;
 #[allow(deprecated)]

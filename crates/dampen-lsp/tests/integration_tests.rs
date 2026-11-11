@@ -11,11 +11,13 @@ use dampen_lsp::document::{DocumentCache, DocumentState};
 use dampen_lsp::handlers::{completion, diagnostics, hover};
 
 /// Helper function to create a test document URI.
+#[allow(clippy::unwrap_used)]
 fn test_uri(name: &str) -> Url {
     Url::parse(&format!("file:///test/{}", name)).unwrap()
 }
 
 /// Helper function to load a fixture file.
+#[allow(clippy::unwrap_used, clippy::panic)]
 fn load_fixture(name: &str) -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests")
@@ -139,7 +141,7 @@ fn test_document_cache_integration() {
     for i in 0..5 {
         let uri = test_uri(&format!("doc{}.dampen", i));
         let content = format!("<column><text value=\"Doc {}\"/></column>", i);
-        let doc_state = DocumentState::new(uri.clone(), content, i as i32);
+        let doc_state = DocumentState::new(uri.clone(), content, i);
         cache.insert(uri, doc_state);
     }
 
@@ -150,7 +152,7 @@ fn test_document_cache_integration() {
         let uri = test_uri(&format!("doc{}.dampen", i));
         let doc = cache.get(&uri);
         assert!(doc.is_some());
-        assert_eq!(doc.unwrap().version, i as i32);
+        assert_eq!(doc.unwrap().version, i);
     }
 
     // Remove a document

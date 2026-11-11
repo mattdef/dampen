@@ -27,7 +27,10 @@ fn create_test_project(temp_dir: &TempDir) -> std::path::PathBuf {
         .unwrap()
         .to_path_buf();
 
-    // Create minimal Cargo.toml with dampen-core dependency
+    // Create minimal Cargo.toml with dampen-core dependency.
+    // TOML basic strings treat backslashes as escapes, so use forward slashes
+    // even on Windows.
+    let workspace_root = workspace_root.to_string_lossy().replace('\\', "/");
     let cargo_toml = format!(
         r#"
 [package]
@@ -42,9 +45,7 @@ dampen-iced = {{ path = "{}/crates/dampen-iced" }}
 iced = "0.14"
 serde = {{ version = "1.0", features = ["derive"] }}
 "#,
-        workspace_root.display(),
-        workspace_root.display(),
-        workspace_root.display()
+        workspace_root, workspace_root, workspace_root
     );
     fs::write(project_path.join("Cargo.toml"), cargo_toml).unwrap();
 

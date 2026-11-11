@@ -12,11 +12,13 @@ use dampen_lsp::document::DocumentState;
 use dampen_lsp::handlers::{completion, diagnostics};
 
 /// Helper function to create a test document URI.
+#[allow(clippy::unwrap_used)]
 fn test_uri(name: &str) -> Url {
     Url::parse(&format!("file:///test/{}", name)).unwrap()
 }
 
 /// Helper function to load a fixture file.
+#[allow(clippy::unwrap_used, clippy::panic)]
 fn load_fixture(name: &str) -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests")

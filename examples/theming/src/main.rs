@@ -90,6 +90,6 @@ pub fn main() -> iced::Result {
 
     iced::application(window::new_model, window::update_model, window::view_model)
         .theme(window::theme)
-        .subscription(|_model| window::subscription_model())
+        .subscription(|model| window::subscription_model(model))
         .run()
 }

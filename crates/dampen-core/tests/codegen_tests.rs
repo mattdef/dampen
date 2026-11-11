@@ -500,10 +500,10 @@ mod expression_codegen_tests {
 
     #[test]
     fn test_literal_float_codegen() {
-        let expr = Expr::Literal(LiteralExpr::Float(3.14));
+        let expr = Expr::Literal(LiteralExpr::Float(3.5));
         let tokens = generate_expr(&expr);
         let code = tokens.to_string();
-        assert!(code.contains("3.14"));
+        assert!(code.contains("3.5"));
         assert!(code.contains("to_string"));
     }
 

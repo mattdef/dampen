@@ -3,9 +3,11 @@
 //! These tests verify that the #[ui_handler] macro correctly emits
 //! HandlerInfo metadata for build-time code generation.
 
+#![allow(clippy::assertions_on_constants)]
 use dampen_core::codegen::{HandlerInfo, HandlerSignatureType};
 
 // Test module to simulate generated code
+#[allow(dead_code)]
 mod test_handlers {
     use dampen_macros::ui_handler;
 

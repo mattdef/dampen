@@ -2,6 +2,7 @@
 //!
 //! Following TDD: These tests MUST fail initially, then pass after implementation.
 
+#![allow(clippy::assertions_on_constants)]
 use std::path::PathBuf;
 
 // Access the macro impl directly for testing
@@ -100,7 +101,6 @@ mod us1_discovery_tests {
 
 #[cfg(test)]
 mod us1_codegen_tests {
-    use super::*;
 
     // T020: Test generate_current_view_enum
     #[test]
@@ -150,7 +150,6 @@ mod us1_codegen_tests {
 
 #[cfg(test)]
 mod us2_view_switching_tests {
-    use super::*;
 
     // T030: Test generate_switch_to_methods
     #[test]
@@ -212,7 +211,6 @@ mod us2_view_switching_tests {
 
 #[cfg(test)]
 mod error_cases {
-    use super::*;
 
     // E1: Directory not found
     #[test]

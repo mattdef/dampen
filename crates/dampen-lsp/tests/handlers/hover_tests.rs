@@ -6,6 +6,7 @@ use dampen_lsp::document::DocumentState;
 use dampen_lsp::handlers::hover::hover;
 use tower_lsp::lsp_types::{HoverContents, MarkupKind, Position, Url};
 
+#[allow(clippy::unwrap_used)]
 fn create_test_doc(content: &str) -> DocumentState {
     let uri = Url::parse("file:///test.dampen").unwrap();
     DocumentState::new(uri, content.to_string(), 1)

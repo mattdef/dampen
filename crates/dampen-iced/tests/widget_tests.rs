@@ -49,22 +49,22 @@ fn create_model() -> TestModel {
 }
 
 fn create_registry() -> HandlerRegistry {
-    let mut registry = HandlerRegistry::new();
+    let registry = HandlerRegistry::new();
 
     // Register simple handlers
-    registry.register_simple("update_name", |model: &mut dyn std::any::Any| {
+    registry.register_simple("update_name", |_model: &mut dyn std::any::Any| {
         // Placeholder - would update model
     });
 
-    registry.register_simple("toggle_active", |model: &mut dyn std::any::Any| {
+    registry.register_simple("toggle_active", |_model: &mut dyn std::any::Any| {
         // Placeholder
     });
 
-    registry.register_simple("set_priority", |model: &mut dyn std::any::Any| {
+    registry.register_simple("set_priority", |_model: &mut dyn std::any::Any| {
         // Placeholder
     });
 
-    registry.register_simple("set_volume", |model: &mut dyn std::any::Any| {
+    registry.register_simple("set_volume", |_model: &mut dyn std::any::Any| {
         // Placeholder
     });
 

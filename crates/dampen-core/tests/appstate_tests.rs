@@ -421,10 +421,10 @@ fn test_dispatch_with_command_modifies_model() {
     assert_eq!(counter.count, 1, "Model should be modified");
     assert!(result.is_some(), "Should return the task");
 
-    if let Some(boxed_task) = result {
-        if let Ok(task) = boxed_task.downcast::<String>() {
-            assert_eq!(*task, "task");
-        }
+    if let Some(boxed_task) = result
+        && let Ok(task) = boxed_task.downcast::<String>()
+    {
+        assert_eq!(*task, "task");
     }
 }
 

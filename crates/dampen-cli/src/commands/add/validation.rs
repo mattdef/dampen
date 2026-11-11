@@ -209,8 +209,9 @@ impl TargetPath {
         // 2. Parse as PathBuf
         let path = Path::new(path_str);
 
-        // 3. Check for absolute paths
-        if path.is_absolute() {
+        // 3. Check for absolute paths. `has_root` also catches rooted paths
+        // such as "/absolute/path" on Windows, where `is_absolute` is false.
+        if path.is_absolute() || path.has_root() {
             return Err(PathError::AbsolutePath(path.to_path_buf()));
         }
 
@@ -232,22 +233,14 @@ impl TargetPath {
         // 6. Build absolute path
         let absolute = project_root.join(&normalized);
 
-        // 7. Final security check: ensure absolute path starts with project_root
-        // This protects against edge cases in path manipulation
-        let canonical_root = project_root
-            .canonicalize()
-            .unwrap_or_else(|_| project_root.to_path_buf());
-        let canonical_target = match absolute.canonicalize() {
-            Ok(p) => p,
-            Err(_) => {
-                // Path doesn't exist yet (expected for new directories)
-                // Check parent directory instead
-                let parent = absolute.parent().unwrap_or(&absolute);
-                parent
-                    .canonicalize()
-                    .unwrap_or_else(|_| parent.to_path_buf())
-            }
-        };
+        // 7. Final security check: ensure absolute path starts with project_root.
+        //
+        // The target directory usually does not exist yet (it is about to be
+        // created), so canonicalize it component by component from the deepest
+        // existing ancestor. This also keeps the comparison consistent on
+        // Windows, where canonicalization adds a verbatim (`\\?\`) prefix.
+        let canonical_root = canonicalize_with_missing_ancestors(project_root);
+        let canonical_target = canonicalize_with_missing_ancestors(&absolute);
 
         if !canonical_target.starts_with(&canonical_root) {
             return Err(PathError::OutsideProject {
@@ -295,6 +288,34 @@ impl TargetPath {
     /// Get the full path for a window file
     pub fn file_path(&self, window_name: &str, extension: &str) -> PathBuf {
         self.absolute.join(format!("{}.{}", window_name, extension))
+    }
+}
+
+/// Canonicalize a path even when its final components do not exist yet.
+///
+/// Walks up to the deepest existing ancestor, canonicalizes it, then appends
+/// the missing components back. This avoids platform-specific failures when
+/// validating a target directory that is about to be created.
+fn canonicalize_with_missing_ancestors(path: &Path) -> PathBuf {
+    let mut current = path;
+    let mut missing = Vec::new();
+
+    loop {
+        match current.canonicalize() {
+            Ok(mut resolved) => {
+                for component in missing.iter().rev() {
+                    resolved.push(component);
+                }
+                return resolved;
+            }
+            Err(_) => match (current.parent(), current.file_name()) {
+                (Some(parent), Some(name)) => {
+                    missing.push(name.to_os_string());
+                    current = parent;
+                }
+                _ => return path.to_path_buf(),
+            },
+        }
     }
 }
 

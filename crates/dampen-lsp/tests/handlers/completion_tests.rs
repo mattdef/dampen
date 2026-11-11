@@ -4,6 +4,7 @@ use tower_lsp::lsp_types::{
     CompletionParams, Position, TextDocumentIdentifier, TextDocumentPositionParams, Url,
 };
 
+#[allow(clippy::unwrap_used)]
 fn create_params(uri: Url, line: u32, character: u32) -> CompletionParams {
     CompletionParams {
         text_document_position: TextDocumentPositionParams {
@@ -16,6 +17,7 @@ fn create_params(uri: Url, line: u32, character: u32) -> CompletionParams {
     }
 }
 
+#[allow(clippy::unwrap_used)]
 fn create_doc(content: &str) -> (DocumentState, Url) {
     let uri = Url::parse("file:///test.dampen").unwrap();
     (DocumentState::new(uri.clone(), content.to_string(), 1), uri)

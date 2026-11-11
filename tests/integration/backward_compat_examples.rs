@@ -6,6 +6,7 @@
 //! These tests ensure User Story 5's acceptance criteria: "existing applications
 //! continue to work without modification".
 
+#![allow(clippy::assertions_on_constants)]
 /// Test that examples compile successfully.
 ///
 /// This is a compile-time test - if this file compiles, it means all the

@@ -26,13 +26,13 @@ Dampen is a declarative UI framework for Rust that lets you define user interfac
 - **Type-safe bindings** - Access model fields directly from XML
 - **Event handlers** - Connect UI events to Rust functions
 - **Theming & styling** - Themes, style classes, and state-based styles
-- **Responsive design** - Breakpoint-prefixed attributes
+- **Responsive attributes** - Breakpoint-prefixed attributes (parsed; runtime pending)
 
 ---
 
 ## Prerequisites
 
-- Rust 1.88 or later
+- Rust 1.90 or later
 - Cargo installed
 
 ---
@@ -349,7 +349,7 @@ my-app/
 
 ---
 
-## Multi-Window Projects
+## Multi-View Projects
 
 **NEW!** Use `dampen add` to quickly scaffold additional UI windows.
 
@@ -366,7 +366,7 @@ dampen add --ui about
 dampen add --ui admin_panel --path "src/ui/admin"
 ```
 
-### Example: Multi-Window Application
+### Example: Multi-View Application
 
 Let's extend our counter app with a settings window.
 

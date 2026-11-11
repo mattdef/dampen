@@ -94,6 +94,7 @@ pub fn process_inventory_handlers(input: TokenStream) -> TokenStream {
 }
 
 #[cfg(test)]
+#[allow(clippy::assertions_on_constants)]
 mod tests {
     #[test]
     fn test_inventory_generation() {

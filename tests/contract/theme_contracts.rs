@@ -230,7 +230,6 @@ mod contract_theme_document_validation {
 #[cfg(test)]
 mod contract_palette_validation {
     use super::*;
-    use dampen_core::ir::theme::ThemePalette;
 
     #[test]
     fn contract_palette_has_all_colors() {
@@ -258,7 +257,6 @@ mod contract_palette_validation {
 
 #[cfg(test)]
 mod contract_color_from_hex {
-    use super::*;
     use dampen_core::ir::style::Color;
 
     #[test]
@@ -427,7 +425,7 @@ mod contract_theme_context_creation {
 mod contract_runtime_theme_switching {
     use super::*;
     use dampen_core::ir::style::Color;
-    use dampen_core::ir::theme::{SpacingScale, Theme, ThemeDocument, ThemePalette, Typography};
+    use dampen_core::ir::theme::{Theme, ThemeDocument, ThemePalette};
 
     fn create_test_theme(name: &str) -> Theme {
         Theme {
@@ -560,7 +558,7 @@ mod contract_runtime_theme_switching {
 mod contract_hot_reload_theme_update {
     use super::*;
     use dampen_core::ir::style::Color;
-    use dampen_core::ir::theme::{SpacingScale, Theme, ThemeDocument, ThemePalette, Typography};
+    use dampen_core::ir::theme::{SpacingScale, Theme, ThemeDocument, ThemePalette};
 
     fn create_test_theme(name: &str, primary_color: &str) -> Theme {
         Theme {
@@ -679,7 +677,6 @@ mod contract_hot_reload_theme_update {
 
 #[cfg(test)]
 mod contract_theme_codegen {
-    use super::*;
     use dampen_core::codegen::theme::generate_theme_code;
     use dampen_core::ir::style::Color;
     use dampen_core::ir::theme::{SpacingScale, Theme, ThemeDocument, ThemePalette, Typography};

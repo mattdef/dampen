@@ -3,6 +3,7 @@
 //! These tests verify that build.rs correctly generates static Rust code
 //! from .dampen files.
 
+#![allow(clippy::assertions_on_constants)]
 use std::fs;
 use std::path::PathBuf;
 

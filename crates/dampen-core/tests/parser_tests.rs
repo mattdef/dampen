@@ -1,3 +1,4 @@
+#![allow(clippy::assertions_on_constants)]
 use dampen_core::ir::{AttributeValue, EventKind, InterpolatedPart, WidgetKind};
 use dampen_core::parser::parse;
 
@@ -218,22 +219,22 @@ fn test_binding_eval_with_method() {
         items: vec!["a".to_string(), "b".to_string()],
     };
 
-    if let WidgetKind::Text = doc.root.kind {
-        if let Some(AttributeValue::Interpolated(parts)) = doc.root.attributes.get("value") {
-            let mut result = String::new();
-            for part in parts {
-                match part {
-                    InterpolatedPart::Literal(literal) => result.push_str(literal),
-                    InterpolatedPart::Binding(binding_expr) => {
-                        match evaluate_binding_expr(binding_expr, &model) {
-                            Ok(value) => result.push_str(&value.to_display_string()),
-                            Err(_) => result.push_str("[error]"),
-                        }
+    if let WidgetKind::Text = doc.root.kind
+        && let Some(AttributeValue::Interpolated(parts)) = doc.root.attributes.get("value")
+    {
+        let mut result = String::new();
+        for part in parts {
+            match part {
+                InterpolatedPart::Literal(literal) => result.push_str(literal),
+                InterpolatedPart::Binding(binding_expr) => {
+                    match evaluate_binding_expr(binding_expr, &model) {
+                        Ok(value) => result.push_str(&value.to_display_string()),
+                        Err(_) => result.push_str("[error]"),
                     }
                 }
             }
-            assert_eq!(result, "Total: 2 items");
         }
+        assert_eq!(result, "Total: 2 items");
     }
 }
 
@@ -264,15 +265,15 @@ fn test_conditional_binding() {
 
     let model = Model { items: Vec::new() };
 
-    if let WidgetKind::Text = doc.root.kind {
-        if let Some(AttributeValue::Binding(binding_expr)) = doc.root.attributes.get("value") {
-            match evaluate_binding_expr(binding_expr, &model) {
-                Ok(value) => {
-                    assert_eq!(value.to_display_string(), "No items yet!");
-                }
-                Err(e) => {
-                    panic!("Evaluation error: {}", e.message);
-                }
+    if let WidgetKind::Text = doc.root.kind
+        && let Some(AttributeValue::Binding(binding_expr)) = doc.root.attributes.get("value")
+    {
+        match evaluate_binding_expr(binding_expr, &model) {
+            Ok(value) => {
+                assert_eq!(value.to_display_string(), "No items yet!");
+            }
+            Err(e) => {
+                panic!("Evaluation error: {}", e.message);
             }
         }
     }
@@ -955,7 +956,7 @@ fn test_parse_all_literal_types() {
     let xml = r#"<column>
         <text value="string literal" />
         <text value="{42}" />
-        <text value="{3.14}" />
+        <text value="{3.5}" />
         <text value="{true}" />
         <text value="{false}" />
     </column>"#;
@@ -987,7 +988,7 @@ fn test_parse_all_literal_types() {
     match doc.root.children[2].attributes.get("value") {
         Some(AttributeValue::Binding(expr)) => {
             if let dampen_core::expr::Expr::Literal(lit) = &expr.expr {
-                assert_eq!(lit, &dampen_core::expr::LiteralExpr::Float(3.14));
+                assert_eq!(lit, &dampen_core::expr::LiteralExpr::Float(3.5));
             } else {
                 panic!("Expected float literal");
             }

@@ -28,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Deprecated `IcedBackend`**: The legacy `IcedBackend` trait is now deprecated and will be removed in v0.3.0. Use `DampenWidgetBuilder` instead.
+- **Deprecated `IcedBackend`**: The legacy `IcedBackend` trait is now deprecated and will be removed in a future release. Use `DampenWidgetBuilder` instead.
 
 - **Verbose Logging**: Logging is now compile-time gated via `#[cfg(debug_assertions)]`. Debug output is automatically stripped from release builds, eliminating all logging overhead in production.
 
@@ -70,7 +70,7 @@ let element = builder.build();
 
 ### Breaking Changes
 
-- `IcedBackend` is deprecated (still works but will be removed in v0.3.0)
+- `IcedBackend` is deprecated (still works but will be removed in a future release)
 - `with_verbose()` method removed (debug logging is automatic in debug builds)
 
 ### Bug Fixes

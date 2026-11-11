@@ -110,7 +110,7 @@ fn ct_001_shared_context_changes_visible_across_clones() {
         let guard = clone2.read();
         assert_eq!(guard.theme, "dark", "Theme change not visible in clone2");
         assert_eq!(guard.counter, 42, "Counter change not visible in clone2");
-        assert_eq!(guard.enabled, true, "Enabled change not visible in clone2");
+        assert!(guard.enabled, "Enabled change not visible in clone2");
     }
 
     // AND: Changes should be visible through original
@@ -118,10 +118,7 @@ fn ct_001_shared_context_changes_visible_across_clones() {
         let guard = shared.read();
         assert_eq!(guard.theme, "dark", "Theme change not visible in original");
         assert_eq!(guard.counter, 42, "Counter change not visible in original");
-        assert_eq!(
-            guard.enabled, true,
-            "Enabled change not visible in original"
-        );
+        assert!(guard.enabled, "Enabled change not visible in original");
     }
 }
 
@@ -334,7 +331,7 @@ fn ct_002_multiple_handlers_modify_different_fields() {
     let guard = view_shared.read();
     assert_eq!(guard.theme, "dark", "Theme should be dark");
     assert_eq!(guard.counter, 2, "Counter should be 2");
-    assert_eq!(guard.enabled, true, "Enabled should be true");
+    assert!(guard.enabled, "Enabled should be true");
 }
 
 #[test]
@@ -518,8 +515,10 @@ fn ct_sb_004_mixed_bindings_work_together() {
 fn ct_sb_004_conditional_with_shared_binding() {
     // Additional test for CT-SB-004: Conditional expressions with shared state
     // GIVEN: Shared state with count = 5
-    let mut shared_state = NestedSharedState::default();
-    shared_state.count = 5;
+    let shared_state = NestedSharedState {
+        count: 5,
+        ..Default::default()
+    };
     let shared = SharedContext::new(shared_state);
     let model = TestModel::default();
 
@@ -592,19 +591,10 @@ struct HandlerTestModel {
 }
 
 /// Handler test shared state with fields needed for handler tests
-#[derive(Clone, Debug, Serialize, Deserialize, UiModel)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize, UiModel)]
 struct HandlerTestSharedState {
     pub counter: i32,
     pub message: String,
-}
-
-impl Default for HandlerTestSharedState {
-    fn default() -> Self {
-        Self {
-            counter: 0,
-            message: String::new(),
-        }
-    }
 }
 
 #[test]

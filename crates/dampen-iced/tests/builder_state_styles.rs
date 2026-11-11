@@ -5,7 +5,7 @@
 //!
 //! TDD Approach: These tests are written FIRST and should FAIL before implementation.
 
-use dampen_core::ir::style::{Background, Color};
+use dampen_core::ir::style::Background;
 use dampen_core::ir::theme::WidgetState;
 use dampen_core::parser::parse;
 

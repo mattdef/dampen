@@ -1354,15 +1354,20 @@ State variants can be defined using child elements or prefixed attributes:
     disabled:opacity="0.5" />
 ```
 
-### Responsive Design
+### Responsive Design (experimental)
 
-Breakpoint-prefixed attributes override base values:
+Breakpoint-prefixed attributes are parsed and preserved in the IR:
 
 ```xml
 <column mobile:spacing="10" desktop:spacing="20">
     <text mobile:size="18" desktop:size="32" value="Responsive" />
 </column>
 ```
+
+> **Not applied at runtime in 0.3.2.** The Iced backend and codegen do not yet
+> select a breakpoint based on the viewport width. The attributes are accepted
+> by the parser for forward compatibility. Implementation is tracked in
+> [ROADMAP.md](../ROADMAP.md).
 
 ---
 
@@ -1428,14 +1433,14 @@ Version numbers follow the `major.minor` format:
 - Bindings: field access, method calls, conditionals, formatting, shared state
 - Events: click, input, change, toggle, submit, select, scroll, drag, move, release, open, close
 
-**Version 1.1** (Experimental): Additional widgets (not fully functional)
+**Version 1.1** (Experimental): Additional widgets (experimental)
 - Pickers: date_picker, time_picker, color_picker
 - Menu: menu, menu_item, menu_separator, context_menu
 - Data: data_table, data_column
 - Tree: tree_view, tree_node
 - Canvas: canvas (with shapes: canvas_rect, canvas_circle, canvas_line, canvas_text, canvas_group)
 
-**Note**: Widgets requiring v1.1+ are experimental and may not be fully functional. Use `dampen check --show-widget-versions` to see the full list.
+**Note**: Widgets requiring v1.1+ are experimental; interpreted support is available and codegen support varies. Use `dampen check --show-widget-versions` to see the full list.
 
 ### Version Validation
 
@@ -1569,7 +1574,7 @@ Warning: Widget 'experimental_widget' requires schema v1.1 but document declares
 
 **What this means**:
 - The widget you're using requires a schema version newer than what your document declares
-- Currently affects: **Canvas**, **date_picker**, **time_picker**, **color_picker**, **menu**, **menu_item**, **menu_separator**, **context_menu**, **data_table**, **data_column** (all require v1.1, experimental/non-functional)
+- Currently affects: **Canvas**, **date_picker**, **time_picker**, **color_picker**, **menu**, **menu_item**, **menu_separator**, **context_menu**, **data_table**, **data_column** (all require v1.1; interpreted support is available, codegen support is partial)
 - All other widgets are v1.0 and fully functional
 
 **Solutions**:
@@ -1622,17 +1627,17 @@ progress_bar         1.0        Stable
 combobox             1.0        Stable
 tooltip              1.0        Stable
 grid                 1.0        Stable
-canvas               1.1        Experimental (not fully functional)
-date_picker          1.1        Experimental (not fully functional)
-time_picker          1.1        Experimental (not fully functional)
-color_picker         1.1        Experimental (not fully functional)
-menu                 1.1        Experimental (not fully functional)
-menu_item            1.1        Experimental (not fully functional)
-menu_separator       1.1        Experimental (not fully functional)
-context_menu         1.1        Experimental (not fully functional)
+canvas               1.1        Experimental (interpreted support)
+date_picker          1.1        Experimental (interpreted support)
+time_picker          1.1        Experimental (interpreted support)
+color_picker         1.1        Experimental (interpreted support)
+menu                 1.1        Experimental (interpreted support)
+menu_item            1.1        Experimental (interpreted support)
+menu_separator       1.1        Experimental (interpreted support)
+context_menu         1.1        Experimental (interpreted support)
 float                1.0        Stable
-data_table           1.1        Experimental (not fully functional)
-data_column          1.1        Experimental (not fully functional)
+data_table           1.1        Experimental (interpreted support)
+data_column          1.1        Experimental (interpreted support)
 ```
 
 ### Validation Commands

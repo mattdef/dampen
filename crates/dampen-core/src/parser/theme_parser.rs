@@ -516,13 +516,10 @@ fn parse_combined_states(prefix: &str) -> Option<Vec<WidgetState>> {
     let mut states = Vec::new();
 
     for part in parts {
-        if let Some(state) = WidgetState::from_prefix(part) {
-            // Avoid duplicates
-            if !states.contains(&state) {
-                states.push(state);
-            }
-        } else {
-            return None;
+        let state = WidgetState::from_prefix(part)?;
+        // Avoid duplicates
+        if !states.contains(&state) {
+            states.push(state);
         }
     }
 

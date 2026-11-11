@@ -140,19 +140,11 @@ fn test_nested_widget_breakpoint_attributes() {
 
     // Check root widget
     let root = &doc.root;
-    assert!(
-        root.breakpoint_attributes
-            .get(&Breakpoint::Mobile)
-            .is_some()
-    );
+    assert!(root.breakpoint_attributes.contains_key(&Breakpoint::Mobile));
 
     // Check nested widget
     let row = &root.children[0];
-    assert!(
-        row.breakpoint_attributes
-            .get(&Breakpoint::Desktop)
-            .is_some()
-    );
+    assert!(row.breakpoint_attributes.contains_key(&Breakpoint::Desktop));
     assert_eq!(
         row.breakpoint_attributes
             .get(&Breakpoint::Desktop)
@@ -268,27 +260,20 @@ fn test_breakpoint_multiple_widgets_independent() {
     assert!(
         column
             .breakpoint_attributes
-            .get(&Breakpoint::Mobile)
-            .is_some()
+            .contains_key(&Breakpoint::Mobile)
     );
     assert!(
         column
             .breakpoint_attributes
-            .get(&Breakpoint::Desktop)
-            .is_some()
+            .contains_key(&Breakpoint::Desktop)
     );
 
     // Second text child
     let text = &column.children[1];
+    assert!(text.breakpoint_attributes.contains_key(&Breakpoint::Mobile));
     assert!(
         text.breakpoint_attributes
-            .get(&Breakpoint::Mobile)
-            .is_some()
-    );
-    assert!(
-        text.breakpoint_attributes
-            .get(&Breakpoint::Desktop)
-            .is_some()
+            .contains_key(&Breakpoint::Desktop)
     );
 
     // First text child should have no breakpoint attributes

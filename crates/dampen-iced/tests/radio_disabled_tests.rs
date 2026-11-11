@@ -1,5 +1,6 @@
 //! Integration tests for radio button disabled state
 
+#![allow(clippy::assertions_on_constants)]
 use dampen_core::{handler::HandlerRegistry, parse};
 use dampen_iced::DampenWidgetBuilder;
 use dampen_macros::UiModel;

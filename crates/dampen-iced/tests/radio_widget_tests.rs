@@ -1,5 +1,6 @@
 //! Tests for radio widget rendering
 
+#![allow(clippy::assertions_on_constants)]
 #[allow(deprecated)]
 use dampen_core::{WidgetKind, parse};
 #[allow(deprecated)]

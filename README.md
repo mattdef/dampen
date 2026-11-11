@@ -7,7 +7,7 @@
 [![Crates.io](https://img.shields.io/crates/v/dampen-cli.svg)](https://crates.io/crates/dampen-cli)
 [![Documentation](https://docs.rs/dampen-core/badge.svg)](https://docs.rs/dampen-core)
 [![License: MIT/Apache-2.0](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](LICENSE-MIT)
-[![Rust Version](https://img.shields.io/badge/rustc-1.88+-lightgray.svg)](https://rust-lang.org)
+[![Rust Version](https://img.shields.io/badge/rustc-1.90+-lightgray.svg)](https://rust-lang.org)
 
 **Declarative UI framework for Rust with Iced backend, hot reloading and advanced styling.**
 
@@ -44,15 +44,20 @@ Dampen allows you to define your user interface in XML and render it via Iced.
 
 - ✅ **Declarative XML definitions**
 - ✅ **Advanced styling system** (themes, classes, state styles)
-- ✅ **Responsive design** with breakpoints (mobile, tablet, desktop)
-- ✅ **Type-safe event handlers**
 - ✅ **Expression evaluation** in XML attributes
-- ✅ **Full Iced widget support** (text, buttons, inputs, layouts, etc.)
+- ✅ **Broad Iced widget support** (~40 widgets: text, buttons, inputs, layouts, tables, trees, menus, pickers, canvas)
+- ✅ **Handler registry validated by `dampen check`** (runtime dispatch in interpreted mode, typed message enum in codegen)
 - ✅ **Radio button groups** with single-selection behavior
 - ✅ **Data binding** with `#[derive(UiModel)]`
 - ✅ **CLI validation** tools for syntax checking
 - ✅ **Dual-mode architecture**: Hot-reload for development, codegen for production
 - ✅ **Hot-reload support**: See UI changes instantly without recompiling
+
+> **Codegen status (0.3.2):** compile-time code generation currently supports
+> single-view applications. Multi-view applications and shared state are
+> interpreted-only until the P1 work in [ROADMAP.md](ROADMAP.md) is completed.
+> Responsive breakpoint attributes are parsed but not yet applied by the Iced
+> backend; see the roadmap before relying on them.
 
 ## Installation
 
@@ -228,15 +233,28 @@ See [STYLING.md](docs/STYLING.md) for complete documentation.
 | `button` | Interactive button |
 | `text_input` | Text input field |
 | `checkbox` | Checkbox |
+| `slider` | Numeric slider |
 | `toggler` | Toggle switch |
 | `pick_list` | Dropdown list |
+| `combo_box` | Editable dropdown |
 | `radio` | Radio button |
 | `column` | Vertical layout |
 | `row` | Horizontal layout |
 | `scrollable` | Scrollable area |
 | `container` | Container |
+| `stack` | Stacked layout |
+| `float` | Floating overlay |
 | `for` | Dynamic loop |
+| `if` | Conditional rendering |
 | `grid` | Grid layout |
+| `canvas` | Vector drawing and shapes |
+| `menu` / `context_menu` | Menu bars and context menus |
+| `data_table` | Table with sortable columns |
+| `tree_view` | Hierarchical tree |
+| `tab_bar` | Tabs and tab content |
+| `date_picker` | Date selector |
+| `time_picker` | Time selector |
+| `color_picker` | Color selector |
 | `progress_bar` | Progress bar |
 | `svg` | SVG image |
 | `tooltip` | Tooltip |
@@ -251,7 +269,7 @@ Dampen supports two compilation modes optimized for different use cases:
 
 - ✅ **Fast iteration**: Hot-reload UI changes without recompiling
 - ✅ **Runtime parsing**: XML loaded and parsed at application startup
-- ✅ **Instant feedback**: See changes in <300ms
+- ✅ **Fast feedback**: Hot-reload target is <300ms (measured in release builds)
 - ✅ **Debugging friendly**: Error overlays with detailed messages
 
 ```bash
@@ -298,6 +316,11 @@ dampen release
 1. `build.rs` processes `.dampen` files at compile time
 2. Generated Rust code embedded via macros
 3. No runtime XML parsing required
+
+> **Current limitation:** codegen is validated for the single-view examples
+> (`hello-world`, `counter`, `styling`, `theming`, `todo-app`). Multi-view
+> applications and shared state use the interpreted runtime for now. The CI
+> builds every supported codegen example on each change.
 
 ### Mode Selection
 
@@ -363,9 +386,9 @@ See the [examples/](examples/) directory for progressive demonstrations:
 | **hello-world** | Minimal static UI rendering |
 | **counter** | Interactive event handlers |
 | **todo-app** | Complete data binding with lists |
-| **styling** | Themes, classes, state styles |
-| **responsive** | Responsive design with breakpoints |
-| **settings** | Multiple views and navigation |
+| **styling** | Classes, gradients, layout and state styles |
+| **theming** | Theme palettes, inheritance and runtime switching |
+| **macro-shared-state** | Shared state across views with `#[dampen_app]` |
 | **widget-showcase** | Demonstration of all widgets |
 
 ## CLI Commands

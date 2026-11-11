@@ -11,7 +11,6 @@
 fn test_color_picker_events() {
     use dampen_iced::HandlerMessage;
     use iced::Color;
-    use iced_aw::widgets::color_picker;
 
     // Simulate handlers
     let on_submit = |color: Color| {

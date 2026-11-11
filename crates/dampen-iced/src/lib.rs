@@ -28,7 +28,7 @@ pub use builder::DampenWidgetBuilder;
 
 /// Iced backend implementation
 ///
-/// **DEPRECATED**: This backend is deprecated and will be removed in v0.3.0.
+/// **DEPRECATED**: This backend is deprecated and will be removed in a future release.
 ///
 /// Use [`DampenWidgetBuilder`] instead, which provides:
 /// - XML-based UI definitions
@@ -50,7 +50,7 @@ pub use builder::DampenWidgetBuilder;
 /// ```
 #[deprecated(
     since = "0.2.7",
-    note = "Use DampenWidgetBuilder instead. See migration guide in docs/MIGRATION.md"
+    note = "Use DampenWidgetBuilder instead; removal is tracked in ROADMAP P1.9"
 )]
 pub struct IcedBackend {
     message_handler: Box<dyn Fn(String, Option<String>) -> Box<dyn CloneableMessage> + 'static>,

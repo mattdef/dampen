@@ -30,7 +30,10 @@ fn test_document_parsing() {
 
 #[test]
 fn test_macro_generates_document_function() {
-    assert!(true, "Macro generates correct output pattern");
+    assert_eq!(
+        DAMPEN_DOCUMENT.root.kind,
+        dampen_core::ir::WidgetKind::Column
+    );
 }
 
 #[test]

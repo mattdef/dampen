@@ -766,7 +766,6 @@ pub fn is_theme_file_path(path: &std::path::Path) -> bool {
 /// If the changed file is in or under the theme directory, returns the theme directory.
 /// Otherwise returns None.
 pub fn get_theme_dir_from_path(path: &std::path::Path) -> Option<std::path::PathBuf> {
-    let path = std::fs::canonicalize(path).ok()?;
     let theme_file_name = path.file_name()?;
 
     if theme_file_name == "theme.dampen" {
@@ -917,7 +916,7 @@ mod tests {
     fn test_cache_hit_rate_calculated_correctly() {
         use std::sync::atomic::Ordering;
 
-        let mut context = HotReloadContext::<TestModel>::new();
+        let context = HotReloadContext::<TestModel>::new();
 
         // Initially: 0 hits, 0 misses
         assert_eq!(context.calculate_cache_hit_rate(), 0.0);
@@ -941,7 +940,7 @@ mod tests {
     fn test_cache_hit_rate_full_misses() {
         use std::sync::atomic::Ordering;
 
-        let mut context = HotReloadContext::<TestModel>::new();
+        let context = HotReloadContext::<TestModel>::new();
         context.cache_hits.store(0, Ordering::Relaxed);
         context.cache_misses.store(5, Ordering::Relaxed);
         assert_eq!(context.calculate_cache_hit_rate(), 0.0);
@@ -951,7 +950,7 @@ mod tests {
     fn test_cache_hit_rate_full_hits() {
         use std::sync::atomic::Ordering;
 
-        let mut context = HotReloadContext::<TestModel>::new();
+        let context = HotReloadContext::<TestModel>::new();
         context.cache_hits.store(5, Ordering::Relaxed);
         context.cache_misses.store(0, Ordering::Relaxed);
         assert_eq!(context.calculate_cache_hit_rate(), 1.0);
@@ -979,7 +978,7 @@ mod tests {
         let xml_v2 = r#"<dampen version="1.1" encoding="utf-8"><column><text value="Version 2" /></column></dampen>"#;
 
         // Attempt hot-reload
-        let result = attempt_hot_reload(xml_v2, &state_v1, &mut context, || HandlerRegistry::new());
+        let result = attempt_hot_reload(xml_v2, &state_v1, &mut context, HandlerRegistry::new);
 
         // Should succeed and preserve model
         match result {
@@ -1048,7 +1047,7 @@ mod tests {
         let xml_v2 = r#"<dampen version="1.1" encoding="utf-8"><column><text value="Version 2" /></column></dampen>"#;
 
         // Attempt hot-reload (will snapshot current model, then try to restore from corrupted snapshot)
-        let result = attempt_hot_reload(xml_v2, &state_v1, &mut context, || HandlerRegistry::new());
+        let result = attempt_hot_reload(xml_v2, &state_v1, &mut context, HandlerRegistry::new);
 
         // The function snapshots the current model first, so it will actually succeed
         // because the new snapshot overwrites the corrupted one.
@@ -1085,7 +1084,7 @@ mod tests {
 
         // First reload
         let xml_v2 = r#"<dampen version="1.1" encoding="utf-8"><column><text value="V2" /></column></dampen>"#;
-        let result = attempt_hot_reload(xml_v2, &state_v1, &mut context, || HandlerRegistry::new());
+        let result = attempt_hot_reload(xml_v2, &state_v1, &mut context, HandlerRegistry::new);
 
         let state_v2 = match result {
             ReloadResult::Success(s) => s,
@@ -1097,7 +1096,7 @@ mod tests {
 
         // Second reload
         let xml_v3 = r#"<dampen version="1.1" encoding="utf-8"><column><text value="V3" /></column></dampen>"#;
-        let result = attempt_hot_reload(xml_v3, &state_v2, &mut context, || HandlerRegistry::new());
+        let result = attempt_hot_reload(xml_v3, &state_v2, &mut context, HandlerRegistry::new);
 
         let state_v3 = match result {
             ReloadResult::Success(s) => s,

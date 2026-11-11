@@ -5,6 +5,7 @@
 //! - XML validation with `dampen check`
 //! - Integration with Dampen project structure
 
+#![allow(clippy::assertions_on_constants)]
 #[cfg(test)]
 mod cli_add_integration_tests {
     // Integration tests will be implemented in Phase 8 following TDD approach

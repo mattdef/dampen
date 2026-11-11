@@ -9,6 +9,7 @@ use std::process::Command;
 use tempfile::TempDir;
 
 /// Helper to create a minimal test project
+#[allow(dead_code, clippy::unwrap_used)]
 fn create_test_project(temp_dir: &TempDir) -> PathBuf {
     let project_path = temp_dir.path().to_path_buf();
 

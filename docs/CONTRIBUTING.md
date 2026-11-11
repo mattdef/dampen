@@ -31,7 +31,7 @@ This project adheres to a code of conduct that all contributors are expected to 
 
 ### Prerequisites
 
-- Rust 1.85 or higher (stable channel)
+- Rust 1.90 or higher (stable channel)
 - Git
 - A code editor with Rust support
 
@@ -120,7 +120,7 @@ dampen/
 ### Rust Conventions
 
 - **Edition:** Rust 2024
-- **MSRV:** 1.85 stable (no nightly features in public API)
+- **MSRV:** 1.90 stable (no nightly features in public API)
 - **Formatting:** Use `rustfmt` with default settings
 - **Linting:** Code must pass `clippy` with `-D warnings`
 
@@ -372,7 +372,7 @@ A clear description of what you expected to happen.
 
 **Environment:**
 - Dampen version: [e.g., 0.1.0]
-- Rust version: [e.g., 1.85.0]
+- Rust version: [e.g., 1.90.0]
 - OS: [e.g., Ubuntu 22.04]
 
 **Additional context**

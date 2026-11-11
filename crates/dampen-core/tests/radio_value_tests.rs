@@ -12,13 +12,14 @@ enum Priority {
     High,
 }
 
-impl ToString for Priority {
-    fn to_string(&self) -> String {
-        match self {
-            Priority::Low => "low".to_string(),
-            Priority::Medium => "medium".to_string(),
-            Priority::High => "high".to_string(),
-        }
+impl std::fmt::Display for Priority {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let value = match self {
+            Priority::Low => "low",
+            Priority::Medium => "medium",
+            Priority::High => "high",
+        };
+        write!(f, "{value}")
     }
 }
 
@@ -181,13 +182,14 @@ enum Level {
     Three,
 }
 
-impl ToString for Level {
-    fn to_string(&self) -> String {
-        match self {
-            Level::One => "1".to_string(),
-            Level::Two => "2".to_string(),
-            Level::Three => "3".to_string(),
-        }
+impl std::fmt::Display for Level {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let value = match self {
+            Level::One => "1",
+            Level::Two => "2",
+            Level::Three => "3",
+        };
+        write!(f, "{value}")
     }
 }
 

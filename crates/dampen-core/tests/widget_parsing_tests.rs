@@ -83,7 +83,7 @@ fn parse_combobox_with_all_attributes() {
     );
 
     // Check selected binding
-    assert!(combobox.attributes.get("selected").is_some());
+    assert!(combobox.attributes.contains_key("selected"));
 
     // Check placeholder
     assert!(
@@ -153,7 +153,7 @@ fn parse_color_picker_basic() {
     assert!(
         matches!(picker.attributes.get("value"), Some(AttributeValue::Static(s)) if s == "#ff0000")
     );
-    assert!(picker.attributes.get("show").is_some());
+    assert!(picker.attributes.contains_key("show"));
 
     assert_eq!(picker.events.len(), 1);
     assert!(matches!(picker.events[0].event, EventKind::Submit));

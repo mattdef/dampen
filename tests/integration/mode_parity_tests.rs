@@ -42,9 +42,9 @@ mod mode_parity_tests {
 
         // Verify attributes are present
         assert_eq!(doc.root.kind, dampen_core::WidgetKind::Text);
-        assert!(doc.root.attributes.get("size").is_some());
-        assert!(doc.root.attributes.get("weight").is_some());
-        assert!(doc.root.attributes.get("color").is_some());
+        assert!(doc.root.attributes.contains_key("size"));
+        assert!(doc.root.attributes.contains_key("weight"));
+        assert!(doc.root.attributes.contains_key("color"));
     }
 
     /// Test that binding expressions are parsed identically

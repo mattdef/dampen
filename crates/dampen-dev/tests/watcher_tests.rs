@@ -3,7 +3,6 @@
 //! These tests verify that the file watcher correctly detects file system events
 //! with proper debouncing and filtering.
 
-use crossbeam_channel;
 use dampen_dev::watcher::{FileWatcher, FileWatcherConfig};
 use std::fs;
 use std::path::PathBuf;

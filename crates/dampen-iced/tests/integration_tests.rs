@@ -1,5 +1,6 @@
 //! Integration tests for widget rendering with IR nodes
 
+#![allow(clippy::assertions_on_constants)]
 #[allow(deprecated)]
 use dampen_core::{AttributeValue, EventBinding, EventKind, WidgetKind, WidgetNode, parse};
 #[allow(deprecated)]

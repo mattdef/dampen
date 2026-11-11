@@ -22,11 +22,7 @@ pub fn validate_color_format(value: &str, span: Span) -> Result<(), ParseError> 
     // Check if it's a hex color
     if let Some(hex) = value.strip_prefix('#') {
         match hex.len() {
-            3 | 4 | 6 | 8 => {
-                if hex.chars().all(|c| c.is_ascii_hexdigit()) {
-                    return Ok(());
-                }
-            }
+            3 | 4 | 6 | 8 if hex.chars().all(|c| c.is_ascii_hexdigit()) => return Ok(()),
             _ => {}
         }
         return Err(ParseError {

@@ -5,7 +5,6 @@
 
 use dampen_core::binding::{BindingValue, UiBindable};
 use dampen_core::handler::HandlerRegistry;
-use dampen_core::state::AppState;
 use dampen_iced::DampenWidgetBuilder;
 use dampen_iced::HandlerMessage;
 use iced::{Element, Renderer, Theme};

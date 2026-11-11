@@ -16,7 +16,7 @@ Thank you for your interest in contributing to Dampen! This guide will help you 
 
 ### Prerequisites
 
-- Rust 1.85 or later (Edition 2024)
+- Rust 1.90 or later (Edition 2024)
 - Git
 
 ### Clone and Build

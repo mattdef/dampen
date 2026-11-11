@@ -3,6 +3,7 @@
 //! Tests all edge cases identified in spec.md Section "Edge Cases"
 //! to ensure robust error handling and graceful degradation.
 
+#![allow(clippy::assertions_on_constants)]
 use dampen_core::binding::UiBindable;
 use dampen_core::handler::HandlerRegistry;
 use dampen_core::parser;

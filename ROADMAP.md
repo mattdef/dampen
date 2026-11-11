@@ -4,9 +4,9 @@
 
 **Declarative UI framework for Rust with Iced backend, hot-reloading and advanced styling**
 
-[![Version](https://img.shields.io/badge/version-0.2.0--alpha-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.2-blue)](CHANGELOG.md)
 [![Status](https://img.shields.io/badge/status-Active%20Development-yellow)](README.md)
-[![Rust](https://img.shields.io/badge/rust-1.85+-orange)](https://rust-lang.org)
+[![Rust](https://img.shields.io/badge/rust-1.90+-orange)](https://rust-lang.org)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-green)](LICENSE-MIT)
 
 </div>
@@ -17,12 +17,13 @@
 
 1. [Vision](#vision)
 2. [Development Phases](#development-phases)
-3. [Planned Features](#planned-features)
-4. [Technical Improvements](#technical-improvements)
-5. [Ecosystem and Tools](#ecosystem-and-tools)
-6. [Quality Goals](#quality-goals)
-7. [Estimated Timeline](#estimated-timeline)
-8. [Contributing](#contributing)
+3. [Remediation Plan (P0, P1, P2)](#remediation-plan-p0-p1-p2)
+4. [Planned Features](#planned-features)
+5. [Technical Improvements](#technical-improvements)
+6. [Ecosystem and Tools](#ecosystem-and-tools)
+7. [Quality Goals](#quality-goals)
+8. [Estimated Timeline](#estimated-timeline)
+9. [Contributing](#contributing)
 
 ---
 
@@ -62,8 +63,8 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 | ------------------ | ------ | ------------------------------- |
 | Version Validation | ✅     | XML schema validation           |
 | Interpreted Mode   | ✅     | Runtime parsing with hot-reload |
-| Codegen Mode       | ✅     | Static code generation          |
-| Parity Tests       | ✅     | Ensure identical behavior       |
+| Codegen Mode       | ⚠️     | Single-view code generation; shared state and multi-view are interpreted-only |
+| Parity Tests       | ⚠️     | Parsing parity only; rendering/behavior parity is tracked as P1.3 |
 | Benchmarks         | ✅     | Performance metrics             |
 
 ### v0.2.1 - Add versioning to the XML schema (Completed ✓)
@@ -78,7 +79,7 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 | Version Migration      | ✅     | Provide migration tools          |
 | Version Documentation  | ✅     | Document version changes         |
 
-### v0.2.2 - Enhanced multi-windows application (Completed ✓)
+### v0.2.2 - Enhanced multi-view application (Completed ✓)
 
 **Objective**: Improve user experience and functionality
 
@@ -86,7 +87,7 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 | ---------------- | ------ | ------------------------------------- |
 | Code refactoring | ✅     | Auto-Discovery Multi-View Application |
 
-### v0.2.3 - Enhanced multi-windows application (Completed ✓)
+### v0.2.3 - Enhanced multi-view application (Completed ✓)
 
 **Objective**: Improve user experience and functionality
 
@@ -94,7 +95,7 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 | ---------------------- | ------ | -------------------------------------------------------------------- |
 | CLI - Create window UI | ✅     | Create a new window with the command `dampen add --ui <window_name>` |
 
-### v0.2.4 - Enhanced multi-windows application (Completed ✓)
+### v0.2.4 - Enhanced multi-view application (Completed ✓)
 
 **Objective**: Improve user experience and functionality
 
@@ -102,7 +103,7 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 | -------------------- | ------ | ---------------------- |
 | Window Communication | ✅     | Inter-window messaging |
 
-### v0.2.5 - Enhanced multi-windows application (Completed ✓)
+### v0.2.5 - Enhanced multi-view application (Completed ✓)
 
 **Objective**: Improve user experience and functionality
 
@@ -110,7 +111,7 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 | -------------- | ------ | ------------------------------ |
 | Window Theming | ✅     | Customizable window appearance |
 
-### v0.2.6 - Enhanced multi-windows application (Completed ✓)
+### v0.2.6 - Enhanced multi-view application (Completed ✓)
 
 **Objective**: Improve user experience and functionality
 
@@ -126,7 +127,7 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 | -------------- | ------ | --------------------------------------------------------------- |
 | Widgets Schema | ✅     | Expose get_widget_schema(kind) and a WidgetKind.schema() helper |
 
-### v0.2.8 - Enhanced multi-windows application (Completed ✓)
+### v0.2.8 - Enhanced multi-view application (Completed ✓)
 
 **Objective**: Improve user experience and functionality
 
@@ -154,21 +155,21 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 | --------------- | ------ | ------------------------------- |
 | Language Server | ✅     | LSP support for `.dampen` files |
 
-### v0.3.1 - Advanced Widgets (In progress)
+### v0.3.1 - Advanced Widgets (Completed ✓)
 
 **Objective**: Enrich available widget library
 
 | Milestone | Status | Description         |
 | --------- | ------ | ------------------- |
-| Tabs      | 🔲     | Tabs/TabBar widgets |
+| Tabs      | ✅     | Tabs/TabBar widgets |
 
-### v0.3.2 - Advanced Widgets (planned)
+### v0.3.2 - Advanced Widgets (Released)
 
-**Objective**: Enhance widget Datatable
+**Objective**: Enhance widget DataTable
 
-| Milestone | Status | Description              |
-| --------- | ------ | ------------------------ |
-| DataTable | 🔲     | Add missing click events |
+| Milestone              | Status | Description                              |
+| ---------------------- | ------ | ---------------------------------------- |
+| DataTable click events | 🔲     | Deferred to a future release             |
 
 ### Developer Experience (planned)
 
@@ -181,6 +182,79 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 | Interactive CLI      | 🔲     | Low      | Interactive mode for `dampen new` |
 | Visual Hot Reload    | 🔲     | Medium   | Improved error overlay            |
 | Debugger Integration | 🔲     | Low      | IDE debugging support             |
+
+---
+
+## Remediation Plan (P0, P1, P2)
+
+> Priority order following the 2026-11-10 audit. **No new feature should be started before P0 is green.** P1 makes the dual-mode promise credible; P2 builds adoption.
+
+### P0 — Blockers (days)
+
+**Goal:** a fresh clone builds, tests pass on Linux/macOS/Windows, CI is green, and documentation matches reality.
+
+| ID   | Task                                                             | Acceptance criteria                                                                                                                       |
+| ---- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| P0.1 | Enable `uuid/serde` for `todo-app`                               | `cargo check --workspace` passes                                                                                                          |
+| P0.2 | Commit `Cargo.lock`, add `rust-toolchain.toml`, pin CI toolchain  | Fresh clone builds reproducibly; CI uses `--locked`                                                                                       |
+| P0.3 | Fix MSRV: bump to Rust 1.90+ or pin compatible dependencies       | MSRV job passes with `--locked`                                                                                                           |
+| P0.4 | Fix current clippy failures in `dampen-core`                     | `cargo clippy --workspace --locked -- -D warnings` passes on production targets (test-target cleanup is P1.11)                              |
+| P0.5 | Add CI matrix: Ubuntu, Windows, macOS                            | All three required checks are green                                                                                                       |
+| P0.6 | Fix Windows path handling (`dampen add`, `dampen-dev` theme path) | The 17 failing Windows tests pass                                                                                                         |
+| P0.7 | Build every example in codegen mode in CI                        | `hello-world`, `counter`, `styling`, `theming`, `todo-app` compile                                                                        |
+| P0.8 | Make documentation truthful (README, ROADMAP, CHANGELOG)         | Remove or mark experimental: responsive, "type-safe handlers", "full Iced support", "multi-window"; add missing 0.2.5–0.3.2 changelog entries |
+| P0.9 | Resolve responsive breakpoints                                   | Implemented in `dampen-iced` + codegen, or removed from README/ROADMAP                                                                     |
+
+**P0 is done when:** `cargo test --workspace` is green on Linux, Windows and macOS; all supported examples build in both modes; and no public claim exceeds what the code does.
+
+---
+
+### P1 — Product credibility (2–4 weeks)
+
+**Goal:** make the dual-mode architecture and real application development credible, on a deliberately reduced scope.
+
+| ID    | Task                                                                                    | Acceptance criteria                                                                       |
+| ----- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| P1.1  | Decide the rendering strategy: unify interpreted/codegen, or explicitly limit codegen   | ADR + documented feature matrix; no ambiguous promises                                    |
+| P1.2  | Repair codegen for `styling`, `theming` and shared state — or mark them unsupported     | Each official example compiles in both modes, or fails with a clear, documented error     |
+| P1.3  | Add real end-to-end parity tests (rendering + behavior), not parsing-only                | Same UI produces the same output and behavior in both modes                               |
+| P1.4  | Implement real visual regression (offscreen rendering + baselines + diff)                | `render_to_png` works; CI compares images                                                 |
+| P1.5  | Add application primitives: `<include>`, slots/components, router, two-way binding, computed properties | A multi-view app can be built without manual wiring                        |
+| P1.6  | Make hot reload robust: preserve local and shared state, error overlay                   | Reload does not reset state; errors are displayed instead of silently ignored             |
+| P1.7  | Build one flagship application (dashboard/admin with forms, tables, themes, navigation)  | Public demo + tutorial; used as the acceptance test                                       |
+| P1.8  | Strengthen handler safety: compile-time checking where possible, explicit runtime errors | No silent handler failures; `dampen check` covers handler references                      |
+| P1.9  | Remove deprecated `IcedBackend` or update its removal plan                              | No stale "removed in 0.3.0" claims                                                         |
+| P1.10 | Publish benchmarks: parse, startup, hot reload, codegen vs handwritten                   | Numbers documented against the Quality Goals                                              |
+| P1.11 | Make test targets clippy-clean (`--all-targets`)                                        | `cargo clippy --workspace --all-targets -- -D warnings` passes                            |
+
+**P1 is done when:** one real application can be built and shipped in both modes (or the single-mode limitation is explicit and accepted), with real parity and visual tests.
+
+---
+
+### P2 — Ecosystem and adoption (after P1)
+
+**Goal:** make Dampen usable by someone other than its maintainer.
+
+| ID   | Task                                                              | Acceptance criteria                                                       |
+| ---- | ----------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| P2.1 | LSP: go-to-definition, rename, formatting, code actions           | Works in VS Code and Zed                                                  |
+| P2.2 | Official editor extensions (VS Code, Zed)                         | Published and installable                                                 |
+| P2.3 | Documentation site + migration guides                             | Public site; no dead links                                                |
+| P2.4 | Accessibility: labels, roles, keyboard navigation                 | Audit completed; representative tests                                     |
+| P2.5 | Packaging: installers, templates, `dampen new` onboarding         | A new user runs an app in under 5 minutes                                 |
+| P2.6 | Community: issue templates, discussions, TWIR/awesome-rust presence | First external users and contributors                                    |
+| P2.7 | Optional: visual designer or AI-assisted XML generation           | Prototype validated with real users                                       |
+| P2.8 | Web/WASM and multi-window support                                 | Spikes only, after P1 is complete                                         |
+
+**P2 is done when:** an external developer can discover, install, learn and ship a small app without direct help from the maintainer.
+
+---
+
+### Sequencing rule
+
+1. **P0 before any new widget or feature.**
+2. **P1 before any 0.4/0.5/1.0 claim.**
+3. **P2 only once P1 is demonstrably usable.**
 
 ---
 
@@ -424,7 +498,7 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 | ----------------------- | ------- | ------- |
 | Boot time (codegen)     | < 100ms | ⏳      |
 | Boot time (interpreted) | < 50ms  | ⏳      |
-| Hot-reload latency      | < 300ms | ✓       |
+| Hot-reload latency      | < 300ms | ⏳ (release benchmark pending) |
 | Memory footprint        | < 50MB  | ⏳      |
 | Binary size (release)   | < 10MB  | ⏳      |
 
@@ -441,7 +515,7 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 
 | Criterion         | Target                |
 | ----------------- | --------------------- |
-| MSRV Rust         | 1.85+                 |
+| MSRV Rust         | 1.90+                 |
 | Desktop platforms | Linux, macOS, Windows |
 
 ---
@@ -449,15 +523,11 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 ## Estimated Timeline
 
 ```
-Version 0.2.0 (Q1 2026)
+Version 0.3.x (current, 2026)
 
-Version 0.3.0 (Q2 2026)
+Version 0.4.0 (after P0 and P1 are complete; date TBD)
 
-Version 0.4.0 (Q3 2026)
-
-Version 0.5.0 (Q4 2026)
-
-Version 1.0.0 (2027)
+Version 1.0.0 (not scheduled)
 ```
 
 > **Note**: This timeline is indicative and subject to adjustments based on community feedback and emerging priorities.

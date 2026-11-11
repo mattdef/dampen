@@ -15,7 +15,7 @@ This guide covers the complete styling system for Dampen UI, including themes, s
 4. [Layout & Alignment](#layout--alignment)
 5. [Style Classes](#style-classes)
 6. [State-Based Styling](#state-based-styling)
-7. [Responsive Design](#responsive-design)
+7. [Responsive Design (experimental)](#responsive-design-experimental)
 8. [Best Practices](#best-practices)
 
 ---
@@ -684,7 +684,11 @@ When disabled:
 
 ---
 
-## Responsive Design
+## Responsive Design (experimental)
+
+> **Not applied at runtime in 0.3.2.** Breakpoint-prefixed attributes are
+> parsed and preserved in the IR, but the Iced backend does not yet select a
+> breakpoint from the viewport width. See ROADMAP.md.
 
 Apply different styles based on viewport size.
 
@@ -719,11 +723,11 @@ Apply different styles based on viewport size.
     desktop:padding="20" />
 ```
 
-### How It Works
+### Current Status
 
-1. Viewport width is tracked
-2. When crossing breakpoint thresholds, attributes are updated
-3. Only changed attributes trigger re-render (performance optimized)
+1. Breakpoint attributes are parsed into `breakpoint_attributes` on each node.
+2. The Iced backend and codegen do not yet apply them at render time.
+3. Runtime breakpoint selection is tracked in ROADMAP.md (P0.9/P1).
 
 ---
 
@@ -863,7 +867,7 @@ All style class attributes plus:
 - `class` - apply style classes (space-separated)
 - `theme` - apply theme to widget
 - `disabled` - boolean to disable widget
-- `mobile:*`, `tablet:*`, `desktop:*` - responsive variants
+- `mobile:*`, `tablet:*`, `desktop:*` - responsive variants (parsed only; runtime pending)
 - `align_x` - horizontal alignment (start, center, end)
 - `align_y` - vertical alignment (start, center, end)
 - `align_items` - flex alignment of children
@@ -1017,9 +1021,8 @@ The `progress_bar` widget supports extensive customization:
 - Ensure classes are defined before use
 
 ### Responsive not working
-- Verify viewport width is being tracked
-- Check breakpoint thresholds (640px, 1024px)
-- Use `--verbose` flag to see breakpoint changes
+- This is expected in 0.3.2: breakpoint attributes are parsed but not applied by the renderer.
+- Runtime support is tracked in ROADMAP.md (P0.9/P1).
 
 ---
 

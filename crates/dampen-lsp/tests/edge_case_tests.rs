@@ -11,11 +11,13 @@ use dampen_lsp::document::{DocumentCache, DocumentState};
 use dampen_lsp::handlers::{completion, diagnostics, hover};
 
 /// Helper function to create a test document URI.
+#[allow(clippy::unwrap_used)]
 fn test_uri(name: &str) -> Url {
     Url::parse(&format!("file:///test/{}", name)).unwrap()
 }
 
 /// Helper function to load a fixture file.
+#[allow(clippy::unwrap_used, clippy::panic)]
 fn load_fixture(name: &str) -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests")
@@ -181,7 +183,7 @@ fn test_cache_lru_eviction() {
     for i in 0..5 {
         let uri = test_uri(&format!("evict_{}.dampen", i));
         let content = format!("<text value=\"{}\"/>", i);
-        let doc_state = DocumentState::new(uri.clone(), content, i as i32);
+        let doc_state = DocumentState::new(uri.clone(), content, i);
         cache.insert(uri, doc_state);
     }
 
@@ -282,7 +284,7 @@ fn test_empty_document() {
 
     // Should handle empty document gracefully
     assert_eq!(doc_state.content, "");
-    assert!(doc_state.ast.is_none() || doc_state.parse_errors.len() > 0);
+    assert!(doc_state.ast.is_none() || !doc_state.parse_errors.is_empty());
 }
 
 /// T086: Test document with only whitespace
@@ -334,7 +336,7 @@ fn test_deeply_nested_document() {
     }
 
     let start_time = std::time::Instant::now();
-    let doc_state = DocumentState::new(uri, content.clone(), 1);
+    let _doc_state = DocumentState::new(uri, content.clone(), 1);
     let elapsed = start_time.elapsed();
 
     // Should handle deep nesting within reasonable time
@@ -432,7 +434,7 @@ fn test_cache_clear() {
     // Insert some documents
     for i in 0..5 {
         let uri = test_uri(&format!("clear_{}.dampen", i));
-        let doc_state = DocumentState::new(uri, "<text/>".to_string(), i as i32);
+        let doc_state = DocumentState::new(uri, "<text/>".to_string(), i);
         cache.insert(test_uri(&format!("clear_{}.dampen", i)), doc_state);
     }
 
@@ -451,7 +453,7 @@ fn test_cache_special_uri_characters() {
     let mut cache = DocumentCache::new(10);
 
     // URIs with special characters
-    let special_uris = vec![
+    let special_uris = [
         "file:///path/with%20spaces/file.dampen",
         "file:///path/with-unicode-文件.dampen",
         "file:///path/with.dots/file.dampen",

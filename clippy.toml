@@ -1,0 +1,9 @@
+# Clippy configuration.
+#
+# Production code keeps the strict lints from the workspace manifest, but test
+# code is expected to use unwrap/expect/panic and to print diagnostics.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-print-in-tests = true
+allow-dbg-in-tests = true

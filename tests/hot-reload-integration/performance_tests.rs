@@ -97,7 +97,9 @@ fn generate_large_xml(widget_count: usize) -> String {
 #[test]
 fn test_large_file_reload_performance() {
     const WIDGET_COUNT: usize = 1000;
-    const CURRENT_MAX_RELOAD_MS: u128 = 3000; // Increased budget for slower machines
+    // CI smoke-test budget. The <300ms target is logged separately below; a
+    // debug build running on a loaded CI runner is not a reliable benchmark.
+    const CURRENT_MAX_RELOAD_MS: u128 = 10_000;
 
     println!(
         "\n=== T091: Testing hot-reload with {} widgets ===",

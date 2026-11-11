@@ -427,7 +427,7 @@ impl<'a, 'b> UiBindable for ContextAwareModel<'a, 'b> {
                         // We need to convert &[&str] to Vec<String> for resolve_nested_field
                         let nested_path: Vec<String> =
                             path[1..].iter().map(|s| s.to_string()).collect();
-                        return self.builder.resolve_nested_field(value, &nested_path);
+                        return DampenWidgetBuilder::resolve_nested_field(value, &nested_path);
                     }
                 }
             }
@@ -609,7 +609,7 @@ impl<'a> DampenWidgetBuilder<'a> {
                                 return Some(value.clone());
                             } else {
                                 // Resolve nested path on the context value
-                                return self.resolve_nested_field(value, &field_access.path[1..]);
+                                return Self::resolve_nested_field(value, &field_access.path[1..]);
                             }
                         }
                     }
@@ -622,7 +622,6 @@ impl<'a> DampenWidgetBuilder<'a> {
 
     /// Resolve nested field access on a BindingValue (e.g., item.text)
     pub(super) fn resolve_nested_field(
-        &self,
         value: &BindingValue,
         path: &[String],
     ) -> Option<BindingValue> {
@@ -636,7 +635,7 @@ impl<'a> DampenWidgetBuilder<'a> {
                     if path.len() == 1 {
                         Some(field_value.clone())
                     } else {
-                        self.resolve_nested_field(field_value, &path[1..])
+                        Self::resolve_nested_field(field_value, &path[1..])
                     }
                 } else {
                     None

@@ -892,7 +892,7 @@ The macro handles both automatically!
 - Check spelling matches the filename (without `.dampen`)
 - View must exist and not be excluded
 
-See [docs/migration/multi-view-macro.md](migration/multi-view-macro.md) for migrating existing multi-view applications.
+A dedicated migration guide for existing multi-view applications is still pending (tracked as documentation debt in ROADMAP.md).
 
 ---
 

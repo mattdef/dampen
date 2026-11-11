@@ -104,6 +104,6 @@ pub fn main() -> iced::Result {
         .centered()
         .theme(window::theme)
         .title("Dampen Todo App")
-        .subscription(|_model| window::subscription_model())
+        .subscription(|model| window::subscription_model(model))
         .run()
 }

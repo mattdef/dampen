@@ -3,6 +3,7 @@
 //! This module generates static Rust code for widget trees with inlined bindings.
 
 #![allow(dead_code)]
+#![allow(clippy::items_after_test_module)]
 
 use crate::DampenDocument;
 use crate::codegen::bindings::generate_expr;
@@ -122,7 +123,9 @@ fn generate_widget_with_locals(
     local_vars: &std::collections::HashSet<String>,
 ) -> Result<TokenStream, super::CodegenError> {
     match node.kind {
-        WidgetKind::Text => generate_text_with_locals(node, model_ident, style_classes, local_vars),
+        WidgetKind::Text => {
+            generate_text_with_locals(node, model_ident, message_ident, style_classes, local_vars)
+        }
         WidgetKind::Button => {
             generate_button_with_locals(node, model_ident, message_ident, style_classes, local_vars)
         }
@@ -1160,6 +1163,7 @@ fn generate_slider_style_struct(
 fn generate_text(
     node: &crate::WidgetNode,
     model_ident: &syn::Ident,
+    message_ident: &syn::Ident,
     _style_classes: &HashMap<String, StyleClass>,
 ) -> Result<TokenStream, super::CodegenError> {
     let value_attr = node.attributes.get("value").ok_or_else(|| {
@@ -1212,7 +1216,7 @@ fn generate_text(
     }
 
     // Use helper to wrap in container if layout attributes are present
-    Ok(maybe_wrap_in_container(text_widget, node))
+    Ok(maybe_wrap_in_container(text_widget, node, message_ident))
 }
 
 /// Generate Length expression from string
@@ -1289,7 +1293,11 @@ fn generate_vertical_alignment_expr(s: &str) -> TokenStream {
 ///
 /// Returns the widget wrapped in a container if layout attributes are present,
 /// otherwise returns the original widget.
-fn maybe_wrap_in_container(widget: TokenStream, node: &crate::WidgetNode) -> TokenStream {
+fn maybe_wrap_in_container(
+    widget: TokenStream,
+    node: &crate::WidgetNode,
+    message_ident: &syn::Ident,
+) -> TokenStream {
     // Check if we need to wrap in container for layout/alignment/classes
     let needs_container = node.layout.is_some()
         || !node.classes.is_empty()
@@ -1303,8 +1311,11 @@ fn maybe_wrap_in_container(widget: TokenStream, node: &crate::WidgetNode) -> Tok
         return quote! { #widget.into() };
     }
 
+    // The explicit `Element` conversion is required here: `container` accepts
+    // `impl Into<Element<...>>`, and without a concrete Message type the
+    // compiler cannot infer the renderer for a bare widget (E0283).
     let mut container = quote! {
-        iced::widget::container(#widget)
+        iced::widget::container(Into::<Element<'_, #message_ident>>::into(#widget))
     };
 
     // Apply width
@@ -3425,6 +3436,7 @@ fn generate_attribute_value_raw(attr: &AttributeValue, _model_ident: &syn::Ident
 fn generate_text_with_locals(
     node: &crate::WidgetNode,
     model_ident: &syn::Ident,
+    message_ident: &syn::Ident,
     _style_classes: &HashMap<String, StyleClass>,
     local_vars: &std::collections::HashSet<String>,
 ) -> Result<TokenStream, super::CodegenError> {
@@ -3477,7 +3489,7 @@ fn generate_text_with_locals(
         text_widget = quote! { #text_widget.color(#color_expr) };
     }
 
-    Ok(maybe_wrap_in_container(text_widget, node))
+    Ok(maybe_wrap_in_container(text_widget, node, message_ident))
 }
 
 /// Generate button widget with local variable context
@@ -3562,7 +3574,11 @@ fn generate_container_with_locals(
             // container wraps a single child
             if children.len() == 1 {
                 let child = &children[0];
-                quote! { iced::widget::container(#child) }
+                // Bind the child to an explicitly typed Element first. Passing
+                // `child.into()` directly to `container` (which itself accepts
+                // `impl Into<Element<...>>`) leaves the inner conversion target
+                // ambiguous and triggers E0283.
+                quote! { iced::widget::container({ let content: Element<'_, #message_ident> = #child; content }) }
             } else {
                 quote! { iced::widget::container(iced::widget::column({ let children: Vec<Element<'_, #message_ident>> = vec![#(#children),*]; children })) }
             }
@@ -4684,7 +4700,7 @@ fn generate_data_table(
     */
 
     // Apply layout
-    Ok(maybe_wrap_in_container(table, node))
+    Ok(maybe_wrap_in_container(table, node, message_ident))
 }
 
 /// Generate TreeView widget code

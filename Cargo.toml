@@ -24,7 +24,7 @@ members = [
 [workspace.package]
 version = "0.3.2"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.90"
 authors = ["Mattdef <mattdef@gmail.com>"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/mattdef/dampen"
@@ -50,7 +50,7 @@ serde_json = "1.0"
 tokio = { version = "1.0", features = ["fs"] }
 
 # Utilities
-uuid = { version = "1.0", features = ["v4"] }
+uuid = { version = "1.0", features = ["v4", "serde"] }
 directories = "5.0"
 
 # Parser
@@ -91,6 +91,9 @@ unused_mut = "warn"
 unwrap_used = "deny"
 expect_used = "deny"
 panic = "deny"
+# Placeholder assertions (`assert!(true)`) are used in a few compile-time
+# macro tests; they are intentional and not a correctness check.
+assertions_on_constants = "allow"
 todo = "warn"
 dbg_macro = "warn"
 print_stdout = "warn"

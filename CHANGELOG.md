@@ -19,7 +19,72 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Deprecated
 
-- **IcedBackend struct**: The `IcedBackend` struct in `dampen-iced` is now deprecated and will be removed in v0.3.0. Use `DampenWidgetBuilder` instead. See the migration guide in `docs/MIGRATION.md` for instructions on updating your code.
+- **IcedBackend struct**: The `IcedBackend` struct in `dampen-iced` is deprecated. Use `DampenWidgetBuilder` instead. Its removal is tracked in ROADMAP P1.9; a dedicated migration guide is still pending.
+
+## [0.3.2] - 2026-02-05
+
+### Added
+
+- Progress bar `width` attribute.
+- Horizontal and vertical alignment attributes for data table columns.
+- Tests covering progress bar attributes.
+
+### Fixed
+
+- Color parsing now uses `strip_prefix` and if-let chains.
+
+## [0.3.1] - 2026-02-04
+
+### Added
+
+- `TabBar` and `Tab` widgets, including tab content support.
+- Progress bar styling options.
+
+### Documentation
+
+- Styling documentation updated to version 1.2.0.
+
+## [0.3.0] - 2026-01-31
+
+### Added
+
+- Advanced widgets: Canvas, DatePicker, TimePicker, Menu/ContextMenu, DataTable, ColorPicker, and TreeView.
+- Language Server Protocol server with completion, hover, and diagnostics.
+- Completion/hover tests and LSP benchmarks.
+
+### Changed
+
+- Push diagnostics are used instead of a diagnostic provider capability.
+- XML schema version 1.1 with strict widget version validation.
+- `dampen build` and `dampen run` perform pre-flight checks.
+
+## [0.2.8] - 2026-01-24
+
+### Added
+
+- Window state persistence via `persistence`, `app_name`, and `window_settings()`.
+
+## [0.2.7] - 2026-01-23
+
+### Added
+
+- Widget schema API: `get_widget_schema()` and `WidgetKind::schema()`.
+
+### Deprecated
+
+- `IcedBackend` in favor of `DampenWidgetBuilder`.
+
+## [0.2.6] - 2026-01-21
+
+### Added
+
+- Window layout helpers and predefined window arrangements.
+
+## [0.2.5] - 2026-01-17
+
+### Added
+
+- Window theming and customizable window appearance.
 
 ## [0.2.4] - 2026-01-14
 
@@ -338,7 +403,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Scrollable, Image, SVG
 - Expression system for data binding
 - Handler system for events
-- Examples: hello-world, counter, todo-app, widget-showcase, styling, responsive, settings
+- Examples: hello-world, counter, todo-app, widget-showcase, styling, theming, macro-shared-state
 
 ### Documentation
 - Comprehensive README
@@ -346,6 +411,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Getting started guide
 - API documentation
 
-[Unreleased]: https://github.com/mattdef/dampen/compare/v0.2.4...HEAD
+[Unreleased]: https://github.com/mattdef/dampen/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/mattdef/dampen/releases/tag/v0.3.2
+[0.3.1]: https://github.com/mattdef/dampen/releases/tag/v0.3.1
+[0.3.0]: https://github.com/mattdef/dampen/releases/tag/v0.3.0
+[0.2.8]: https://github.com/mattdef/dampen/releases/tag/v0.2.8
+[0.2.7]: https://github.com/mattdef/dampen/releases/tag/v0.2.7
+[0.2.6]: https://github.com/mattdef/dampen/releases/tag/v0.2.6
+[0.2.5]: https://github.com/mattdef/dampen/releases/tag/v0.2.5
 [0.2.4]: https://github.com/mattdef/dampen/releases/tag/v0.2.4
 [0.1.0]: https://github.com/mattdef/dampen/releases/tag/v0.1.0
