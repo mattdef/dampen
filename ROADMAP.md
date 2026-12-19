@@ -4,7 +4,7 @@
 
 **Declarative UI framework for Rust with Iced backend, hot-reloading and advanced styling**
 
-[![Version](https://img.shields.io/badge/version-0.3.2-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.3-blue)](CHANGELOG.md)
 [![Status](https://img.shields.io/badge/status-Active%20Development-yellow)](README.md)
 [![Rust](https://img.shields.io/badge/rust-1.90+-orange)](https://rust-lang.org)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-green)](LICENSE-MIT)

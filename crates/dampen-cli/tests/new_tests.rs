@@ -95,9 +95,9 @@ fn test_new_substitutes_project_name_in_cargo_toml() {
     let cargo_toml = fs::read_to_string(cargo_toml_path).unwrap();
 
     assert!(cargo_toml.contains(&format!("name = \"{}\"", project_name)));
-    // New projects depend on the `dampen` facade crate only, via git
-    // until the facade is published to crates.io (docs/RELEASING.md).
-    assert!(cargo_toml.contains("dampen = { git = \"https://github.com/mattdef/dampen\""));
+    // New projects depend on the `dampen` facade crate only, via
+    // crates.io (published; see docs/RELEASING.md).
+    assert!(cargo_toml.contains("dampen = \""));
     assert!(!cargo_toml.contains("dampen-core"));
     assert!(!cargo_toml.contains("dampen-macros"));
     assert!(!cargo_toml.contains("dampen-iced"));

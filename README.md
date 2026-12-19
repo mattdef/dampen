@@ -53,7 +53,7 @@ Dampen allows you to define your user interface in XML and render it via Iced.
 - ✅ **Dual-mode architecture**: Hot-reload for development, codegen for production
 - ✅ **Hot-reload support**: See UI changes instantly without recompiling
 
-> **Codegen status (0.3.2):** compile-time code generation currently supports
+> **Codegen status (0.3.3):** compile-time code generation currently supports
 > single-view applications. Multi-view applications and shared state are
 > interpreted-only until the P1 work in [ROADMAP.md](ROADMAP.md) is completed.
 > Responsive breakpoint attributes are parsed but applied by neither

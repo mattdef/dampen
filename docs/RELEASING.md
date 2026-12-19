@@ -1,16 +1,17 @@
 # Releasing the `dampen` facade crate
 
-**Current blocker (found by the Phase 4 outsider test, 2026-12-19):**
-the `dampen` facade crate is not published on crates.io
-(`GET /api/v1/crates/dampen` → 404), while `dampen-core` and
-`dampen-cli` are published at 0.3.2. Projects scaffolded with
-`dampen new` therefore failed at the first `cargo` resolution with
-`no matching package named 'dampen' found`.
-
-Until the facade is published, the `dampen new` template depends on
-it via git (`branch = "master"`) — see
-`crates/dampen-cli/templates/new/Cargo.toml.template`. That requires
-the current changes to be pushed to `master` first.
+**Resolved 2026-12-19 via 0.3.3:** the Phase 4 outsider test found
+that the `dampen` facade crate was not published on crates.io
+(`GET /api/v1/crates/dampen` → 404), so projects scaffolded with
+`dampen new` failed at the first `cargo` resolution with
+`no matching package named 'dampen' found`. The facade was then
+published at 0.3.2 — but that proved mismatched: the underlying
+0.3.2 crates on crates.io predate the `::dampen::` path sweep, so a
+fresh scaffold failed to compile (old macros emit `dampen_core::`
+paths the facade-only template does not provide). Since crates.io
+versions are immutable, the whole set is re-released as **0.3.3**
+(workspace version bump). The `dampen new` template already expects
+the crates.io version dependency (`{{DAMPEN_VERSION}}` → 0.3.3).
 
 ## Publish checklist (maintainer, needs a crates.io token)
 

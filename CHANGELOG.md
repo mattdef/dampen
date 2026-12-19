@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-19
+
 ### Added
 
 - **ColorPicker Widget**: New `<color_picker>` widget for interactive color selection
@@ -19,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Facade crate `dampen`** (`crates/dampen`): re-exports core, Iced backend, dev tooling, and macros behind one dependency. Macro expansion and code generation now emit `::dampen::` paths, so applications (including all examples and `dampen new` templates) depend on the facade alone. The facade is not yet published to crates.io (outsider-test blocker, 2026-12-19); `dampen new` templates therefore depend on it via git until publication — see `docs/RELEASING.md`.
+- **Facade crate `dampen`** (`crates/dampen`): re-exports core, Iced backend, dev tooling, and macros behind one dependency. Macro expansion and code generation now emit `::dampen::` paths, so applications (including all examples and `dampen new` templates) depend on the facade alone. The facade was first published at 0.3.2 on 2026-12-19 after the Phase 4 outsider test found it missing, but that version proved mismatched with the already-published 0.3.2 underlying crates (old macros still emitting `dampen_core::` paths); the whole set is therefore re-released as 0.3.3 (see `docs/RELEASING.md`).
 - **Flagship example** (`examples/flagship-admin`): manually wired multi-view app (forms, list, themes, shared state, hot reload) that serves as the acceptance example for new features. Interpreted mode only.
 - **`ALL_WIDGET_KINDS`** const in `dampen-core`: single source of truth listing all 43 built-in widget kinds, used by the feature-matrix guard tests.
 - **`docs/FEATURE_MATRIX.md`**: authoritative per-widget/per-mode support matrix (dual-mode policy: both backends or an explicit ❌).
@@ -35,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `dampen new` template: interim git dependency on the unpub­lished `dampen` facade (see `docs/RELEASING.md`), and the codegen-mode scaffold now compiles (fixed `window_settings()`/`subscription` calls in the template's codegen branch).
+- `dampen new` templates depend on the published `dampen` facade from crates.io, and the codegen-mode scaffold compiles (fixed `window_settings()`/`subscription` calls in the template's codegen branch).
 - CI now enforces `cargo clippy --workspace --all-targets -- -D warnings` (ROADMAP P1.11), and the workspace `assertions_on_constants = "allow"` lint override was removed.
 - All placeholder tests (`assert!(true)`-only bodies, ~100 of them) were deleted; test counts now reflect real assertions. The LSP server and `#[dampen_app]` macro are frozen (no new features) during the personal-tool phase.
 
@@ -429,7 +431,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Getting started guide
 - API documentation
 
-[Unreleased]: https://github.com/mattdef/dampen/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/mattdef/dampen/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/mattdef/dampen/releases/tag/v0.3.3
 [0.3.2]: https://github.com/mattdef/dampen/releases/tag/v0.3.2
 [0.3.1]: https://github.com/mattdef/dampen/releases/tag/v0.3.1
 [0.3.0]: https://github.com/mattdef/dampen/releases/tag/v0.3.0
