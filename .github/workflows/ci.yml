@@ -101,6 +101,7 @@ jobs:
           cargo check -p styling --no-default-features --features codegen --locked
           cargo check -p theming --no-default-features --features codegen --locked
           cargo check -p todo-app --no-default-features --features codegen --locked
+          cargo check -p macro-shared-state --no-default-features --features codegen --locked
 
   flagship:
     name: Flagship Example

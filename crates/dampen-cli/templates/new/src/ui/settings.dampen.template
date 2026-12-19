@@ -1,0 +1,23 @@
+<dampen version="1.1" encoding="utf-8">
+    <column padding="24" spacing="16" width="fill">
+        <text value="Settings" size="28" weight="bold" />
+        <text value="Shared user: {shared.username}" size="18" />
+        <text value="Notifications: {shared.notification_count}" size="18" />
+        <text value="Change the name (updates every view live):" />
+        <text_input
+            value="{draft_name}"
+            placeholder="Your name"
+            on_input="name_changed"
+            width="320"
+        />
+        <row spacing="12">
+            <button label="Notify" on_click="notify" />
+            <button label="Back to home" on_click="goto_window" />
+        </row>
+        <text value="Theme:" />
+        <row spacing="12">
+            <button label="Light" on_click="set_theme:'light'" />
+            <button label="Dark" on_click="set_theme:'dark'" />
+        </row>
+    </column>
+</dampen>

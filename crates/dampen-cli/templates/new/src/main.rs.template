@@ -1,11 +1,14 @@
 //! {{PROJECT_NAME}} - A Dampen UI application
 //!
-//! This application demonstrates how to create a Dampen application
-//! with support for both development and production modes.
+//! Generated project with two views (`window`, `settings`) sharing data
+//! through `SharedState` (src/shared.rs):
+//! - Navigation uses the built-in `goto_<view>` / `switch_to_<view>` handlers
+//! - Handlers are auto-registered with `#[ui_handler]` + `inventory_handlers!`
+//! - Shared state is read with `{shared.<field>}` and written via `shared.write()`
 //!
 //! ## Modes
 //! - **Interpreted mode** (default): Uses `#[dampen_app]` macro with hot-reload
-//! - **Codegen mode**: Uses pre-generated code for production builds
+//! - **Codegen mode**: Uses pre-generated multi-view code (`--release`)
 
 // Ensure codegen and interpreted are mutually exclusive
 #[cfg(all(feature = "codegen", feature = "interpreted"))]
@@ -13,21 +16,13 @@ compile_error!(
     "Features 'codegen' and 'interpreted' are mutually exclusive. Use --no-default-features with --features codegen for production builds."
 );
 
+mod shared;
+
 // ============================================================================
 // INTERPRETED MODE (development with hot-reload)
 // ============================================================================
 #[cfg(feature = "interpreted")]
 mod ui;
-
-// ## Shared State (Advanced)
-// To share state across multiple views:
-// 1. Create `src/shared.rs` with your SharedState model
-// 2. Uncomment `mod shared;` below
-// 3. Uncomment `shared_model = "SharedState"` in #[dampen_app]
-// 4. Use `{shared.field}` bindings in your .dampen files
-//
-// #[cfg(feature = "interpreted")]
-// mod shared;
 
 #[cfg(feature = "interpreted")]
 use ::dampen::HandlerMessage;
@@ -68,24 +63,23 @@ enum Message {
     exclude = ["theme/*"],
     persistence = true,
     app_name = "{{PROJECT_NAME}}",
-    // Uncomment to enable shared state across views:
-    // shared_model = "SharedState",
+    shared_model = "SharedState",
 )]
 struct DampenApp;
 
 #[cfg(feature = "interpreted")]
 pub fn main() -> iced::Result {
     #[cfg(debug_assertions)]
-    println!("🔥 Hot-reload enabled! Edit src/ui/*.dampen files to see live updates.");
+    println!("Hot-reload enabled! Edit src/ui/*.dampen files to see live updates.");
 
     #[cfg(not(debug_assertions))]
-    println!("🚀 Running in interpreted release mode.");
+    println!("Running in interpreted release mode.");
 
     iced::application(DampenApp::init, DampenApp::update, DampenApp::view)
         .window(
             DampenApp::window_settings()
-                .default_size(500, 400)
-                .min_size(350, 300)
+                .default_size(640, 480)
+                .min_size(360, 320)
                 .build(),
         )
         .theme(DampenApp::theme)
@@ -96,24 +90,23 @@ pub fn main() -> iced::Result {
 }
 
 // ============================================================================
-// CODEGEN MODE (production builds with pre-generated code)
+// CODEGEN MODE (production builds with pre-generated multi-view code)
 // ============================================================================
 #[cfg(all(feature = "codegen", not(feature = "interpreted")))]
 mod ui;
 
-// Include the generated code (contains Message enum, update/view functions, etc.)
 #[cfg(all(feature = "codegen", not(feature = "interpreted")))]
 include!(concat!(env!("OUT_DIR"), "/ui_generated.rs"));
 
 #[cfg(all(feature = "codegen", not(feature = "interpreted")))]
 pub fn main() -> iced::Result {
-    println!("🚀 Running in codegen mode (production)");
+    println!("Running in codegen mode (production)");
 
-    iced::application(window::new_model, window::update_model, window::view_model)
-        .window_size(iced::Size::new(500.0, 400.0))
-        .theme(window::theme)
+    iced::application(App::init, App::update, App::view)
+        .window_size(iced::Size::new(640.0, 480.0))
+        .theme(App::theme)
         .title("{{PROJECT_NAME}}")
-        .subscription(|_model| window::subscription_model())
+        .subscription(App::subscription)
         .exit_on_close_request(false)
         .run()
 }

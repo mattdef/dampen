@@ -35,6 +35,7 @@ pub mod bindings;
 pub mod config;
 pub mod handlers;
 pub mod inventory;
+pub mod multi_view;
 pub mod status_mapping;
 pub mod subscription;
 pub mod theme;
@@ -299,6 +300,7 @@ pub fn generate_application(
 
 use crate::ir::theme::ThemeDocument;
 pub use config::PersistenceConfig;
+pub use multi_view::{MultiViewView, generate_multi_view_application};
 
 /// Generate complete application code with theme and subscription support
 ///

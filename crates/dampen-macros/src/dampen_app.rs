@@ -752,17 +752,6 @@ pub fn generate_update_method(views: &[ViewInfo], attrs: &MacroAttributes) -> To
             if use_shared {
                 quote! {
                     CurrentView::#variant => {
-                        // Handle built-in set_theme action
-                        if let ::dampen::HandlerMessage::Handler(name, value) = &handler_msg {
-                            if name == "set_theme" {
-                                if let Some(ref mut ctx) = self.#field_name.theme_context {
-                                    if let Some(theme_name) = value {
-                                        let _ = ctx.set_theme(&theme_name);
-                                    }
-                                }
-                                return iced::Task::none();
-                            }
-                        }
                         dispatch_handler_with_task_and_shared(
                             &mut self.#field_name.model,
                             &self.#field_name.handler_registry,
@@ -774,17 +763,6 @@ pub fn generate_update_method(views: &[ViewInfo], attrs: &MacroAttributes) -> To
             } else {
                 quote! {
                     CurrentView::#variant => {
-                        // Handle built-in set_theme action
-                        if let ::dampen::HandlerMessage::Handler(name, value) = &handler_msg {
-                            if name == "set_theme" {
-                                if let Some(ref mut ctx) = self.#field_name.theme_context {
-                                    if let Some(theme_name) = value {
-                                        let _ = ctx.set_theme(&theme_name);
-                                    }
-                                }
-                                return iced::Task::none();
-                            }
-                        }
                         dispatch_handler_with_task(
                             &mut self.#field_name.model,
                             &self.#field_name.handler_registry,
@@ -1065,6 +1043,20 @@ pub fn generate_update_method(views: &[ViewInfo], attrs: &MacroAttributes) -> To
 
     let navigation_intercept = generate_navigation_intercept(views, attrs);
 
+    // Built-in `set_theme:'name'` applies to every view's theme context so
+    // the chosen theme survives view switches.
+    let set_theme_view_updates: Vec<_> = views
+        .iter()
+        .map(|v| {
+            let field_name = Ident::new(&v.field_name, proc_macro2::Span::call_site());
+            quote! {
+                if let Some(ref mut ctx) = self.#field_name.theme_context {
+                    let _ = ctx.set_theme(&theme_name);
+                }
+            }
+        })
+        .collect();
+
     quote! {
         pub fn update(&mut self, message: #message_type) -> iced::Task<#message_type> {
             #[cfg(debug_assertions)]
@@ -1075,6 +1067,13 @@ pub fn generate_update_method(views: &[ViewInfo], attrs: &MacroAttributes) -> To
             match message {
                 #message_type::#handler_variant(handler_msg) => {
                     #navigation_intercept
+                    if let ::dampen::HandlerMessage::Handler(name, value) = &handler_msg {
+                        if name == "set_theme" {
+                            let theme_name = value.clone().unwrap_or_default();
+                            #(#set_theme_view_updates)*
+                            return iced::Task::none();
+                        }
+                    }
                     match self.current_view {
                         #(#view_match_arms)*
                     }

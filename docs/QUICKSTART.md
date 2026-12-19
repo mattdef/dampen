@@ -50,6 +50,13 @@ dampen new my-counter-app
 cd my-counter-app
 ```
 
+`my-counter-app` is created as a complete multi-view application: the
+`window` and `settings` views are already navigable (`goto_settings` /
+`goto_window`) and share data through `SharedState` in `src/shared.rs`
+(`{shared.username}` bindings and `shared.write()` handlers). Run
+`dampen run` to try it, or follow the counter example below to build a
+single-view UI from scratch.
+
 ### Option 2: Manual Setup
 
 ```bash
@@ -351,7 +358,15 @@ my-app/
 
 ## Multi-View Projects
 
-**NEW!** Use `dampen add` to quickly scaffold additional UI windows.
+**`dampen new` already generates a two-view app with shared state**:
+`window` and `settings` are wired via `#[dampen_app(shared_model = "SharedState")]`,
+navigation is built in (`goto_<view>` / `switch_to_<view>`), and handlers
+are auto-registered (`#[ui_handler]` + `inventory_handlers!`). The same
+project compiles in codegen mode (`dampen build --release`).
+
+Use `dampen add` to scaffold additional views — the generated module is
+shared-state ready (`create_app_state_with_shared`) and has a
+`goto_window` back button.
 
 ### Creating Additional Windows
 

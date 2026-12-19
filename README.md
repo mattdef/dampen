@@ -53,9 +53,9 @@ Dampen allows you to define your user interface in XML and render it via Iced.
 - ✅ **Dual-mode architecture**: Hot-reload for development, codegen for production
 - ✅ **Hot-reload support**: See UI changes instantly without recompiling
 
-> **Codegen status (0.3.4):** compile-time code generation currently supports
-> single-view applications. Multi-view applications and shared state are
-> interpreted-only until the P1 work in [ROADMAP.md](ROADMAP.md) is completed.
+> **Codegen status (0.3.5):** compile-time code generation supports single-view
+> applications, multi-view applications (`goto_<view>` / `switch_to_<view>`
+> navigation) and shared state (`{shared.*}` bindings + shared handlers).
 > Responsive breakpoint attributes are parsed but applied by neither
 > backend; `dampen check` rejects them with an explicit error. See
 > [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md).
@@ -82,6 +82,11 @@ cd my-app
 # Run the application
 dampen run
 ```
+
+The generated project is a working multi-view app from the start: two views
+(`window` and `settings`) sharing `SharedState` (`src/shared.rs`), built-in
+navigation (`goto_settings` / `goto_window`), auto-registered `#[ui_handler]`
+functions and theme switching — nothing to uncomment or wire by hand.
 
 ### Add New UI Windows
 
@@ -318,10 +323,10 @@ dampen release
 2. Generated Rust code embedded via macros
 3. No runtime XML parsing required
 
-> **Current limitation:** codegen is validated for the single-view examples
-> (`hello-world`, `counter`, `styling`, `theming`, `todo-app`). Multi-view
-> applications and shared state use the interpreted runtime for now. The CI
-> builds every supported codegen example on each change.
+> **Codegen coverage:** validated in CI for the single-view examples
+> (`hello-world`, `counter`, `styling`, `theming`, `todo-app`) and for the
+> multi-view + shared-state `macro-shared-state` example. `dampen new`
+> scaffolds generate multi-view code from the same generator.
 
 ### Mode Selection
 

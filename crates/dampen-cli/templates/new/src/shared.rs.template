@@ -1,0 +1,24 @@
+//! Application-wide shared state, accessible from every view.
+//!
+//! - Read in XML with `{shared.<field>}` bindings.
+//! - Write in handlers with `shared.write().<field> = ...`.
+//! - Survives view switches and hot-reload.
+
+use dampen::UiModel;
+
+#[derive(Clone, Debug, UiModel)]
+pub struct SharedState {
+    /// Display name, edited live from the settings view.
+    pub username: String,
+    /// Notification counter, incremented from the settings view.
+    pub notification_count: i64,
+}
+
+impl Default for SharedState {
+    fn default() -> Self {
+        Self {
+            username: "Guest".to_string(),
+            notification_count: 0,
+        }
+    }
+}

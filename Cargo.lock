@@ -1164,7 +1164,7 @@ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
 name = "dampen"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "dampen-core",
  "dampen-dev",
@@ -1188,7 +1188,7 @@ dependencies = [
 
 [[package]]
 name = "dampen-cli"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "assert_cmd",
  "clap",
@@ -1211,7 +1211,7 @@ dependencies = [
 
 [[package]]
 name = "dampen-core"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "chrono",
  "criterion",
@@ -1233,7 +1233,7 @@ dependencies = [
 
 [[package]]
 name = "dampen-dev"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "async-stream",
  "crossbeam-channel",
@@ -1256,7 +1256,7 @@ dependencies = [
 
 [[package]]
 name = "dampen-iced"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "chrono",
  "criterion",
@@ -1271,7 +1271,7 @@ dependencies = [
 
 [[package]]
 name = "dampen-lsp"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "dampen-core",
  "insta",
@@ -1291,7 +1291,7 @@ dependencies = [
 
 [[package]]
 name = "dampen-macros"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "dampen",
  "dampen-core",

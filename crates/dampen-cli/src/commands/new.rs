@@ -135,9 +135,12 @@ fn create_project(project_name: &str, project_path: &Path) -> Result<(), String>
     generate_cargo_toml(project_path, project_name)?;
     generate_build_rs(project_path, project_name)?;
     generate_main_rs(project_path, project_name)?;
+    generate_shared_rs(project_path, project_name)?;
     generate_ui_mod_rs(project_path, project_name)?;
     generate_ui_window_rs(project_path, project_name)?;
     generate_window_dampen(project_path, project_name)?;
+    generate_ui_settings_rs(project_path, project_name)?;
+    generate_settings_dampen(project_path, project_name)?;
     generate_theme_dampen(project_path, project_name)?;
     generate_integration_tests(project_path, project_name)?;
     generate_readme(project_path, project_name)?;
@@ -231,6 +234,42 @@ fn generate_main_rs(project_path: &Path, project_name: &str) -> Result<(), Strin
     let content = template.replace("{{PROJECT_NAME}}", project_name);
 
     let file_path = project_path.join("src/main.rs");
+    fs::write(&file_path, content)
+        .map_err(|e| format!("Failed to write '{}': {}", file_path.display(), e))?;
+
+    Ok(())
+}
+
+/// Generate src/shared.rs from template
+fn generate_shared_rs(project_path: &Path, project_name: &str) -> Result<(), String> {
+    let template = include_str!("../../templates/new/src/shared.rs.template");
+    let content = template.replace("{{PROJECT_NAME}}", project_name);
+
+    let file_path = project_path.join("src/shared.rs");
+    fs::write(&file_path, content)
+        .map_err(|e| format!("Failed to write '{}': {}", file_path.display(), e))?;
+
+    Ok(())
+}
+
+/// Generate src/ui/settings.rs from template
+fn generate_ui_settings_rs(project_path: &Path, project_name: &str) -> Result<(), String> {
+    let template = include_str!("../../templates/new/src/ui/settings.rs.template");
+    let content = template.replace("{{PROJECT_NAME}}", project_name);
+
+    let file_path = project_path.join("src/ui/settings.rs");
+    fs::write(&file_path, content)
+        .map_err(|e| format!("Failed to write '{}': {}", file_path.display(), e))?;
+
+    Ok(())
+}
+
+/// Generate src/ui/settings.dampen from template
+fn generate_settings_dampen(project_path: &Path, project_name: &str) -> Result<(), String> {
+    let template = include_str!("../../templates/new/src/ui/settings.dampen.template");
+    let content = template.replace("{{PROJECT_NAME}}", project_name);
+
+    let file_path = project_path.join("src/ui/settings.dampen");
     fs::write(&file_path, content)
         .map_err(|e| format!("Failed to write '{}': {}", file_path.display(), e))?;
 

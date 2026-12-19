@@ -145,9 +145,13 @@ dampen new my-app
 - `<name>` - Project name (must be valid Rust package name)
 
 **Output:**
-- Creates directory with project structure
-- Generates sample UI and code
-- Ready to run immediately
+- Creates a ready-to-run multi-view project: `src/ui/window.rs`/`.dampen`,
+  `src/ui/settings.rs`/`.dampen`, `src/shared.rs` (`SharedState`), `src/main.rs`
+  with `#[dampen_app(shared_model = "SharedState")]`
+- Built-in navigation (`goto_settings` / `goto_window`), auto-registered
+  handlers (`#[ui_handler]` + `inventory_handlers!`), theme switching
+- Compiles in interpreted mode (`dampen run`) and codegen mode
+  (`dampen build --release`)
 
 ---
 

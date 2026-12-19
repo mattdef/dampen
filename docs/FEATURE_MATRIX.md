@@ -88,11 +88,11 @@ the widget-showcase corpus by the guard test above (41 of 43 kinds).
 | Feature | Interpreted | Codegen | Notes |
 |---|---|---|---|
 | Single-view apps | ✅ | ✅ | All 5 supported examples are CI-checked in codegen mode. |
-| Multi-view apps (`#[dampen_app]`) | ✅ | ❌ | Recommended multi-view route since 2026-12-19 (unfrozen, focused). Codegen is single-view only. |
-| Built-in navigation (`goto_<view>` / `switch_to_<view>`) | ✅ | ❌ | Intercepted in generated `update()`; unknown targets are a compile error listing valid views. |
-| Handler auto-registration (`#[ui_handler]` + `inventory_handlers!`) | ✅ | ✅ | `inventory_handlers!` generates `create_handler_registry()`. Canonical signatures: simple, value (`String`/`&str`), shared, value+shared, + `iced::Task` command variants; others get a compile error listing supported forms. |
-| Shared state `{shared.*}` bindings | ✅ | ✅ | `{shared.version}` exposes the write counter (`SharedContext::version()`), bumped automatically when a `write()` guard drops. |
-| Shared-state handlers (`WithShared`…) | ✅ | ❌ | Codegen mode does not support handlers taking `SharedContext`. |
+| Multi-view apps (`#[dampen_app]` in interpreted, multi-view generator in codegen) | ✅ | ✅ | `dampen new` scaffolds a 2-view shared app ready in both modes; `macro-shared-state` is CI-checked in codegen. |
+| Built-in navigation (`goto_<view>` / `switch_to_<view>`) | ✅ | ✅ | Interpreted: intercepted in generated `update()`. Codegen: per-view navigation variants intercepted at the root `App`. Unknown targets are a compile error in interpreted mode / a codegen error in build.rs. |
+| Handler auto-registration (`#[ui_handler]` + `inventory_handlers!`) | ✅ | ✅ | `inventory_handlers!` generates `create_handler_registry()`. Canonical signatures: simple, value (`String`/`&str`), shared, value+shared, + `iced::Task` command variants; others get a compile error listing supported forms. In multi-view codegen, `inventory_handlers!` feeds `build.rs` via `MultiViewHandler`. |
+| Shared state `{shared.*}` bindings | ✅ | ✅ | `{shared.version}` exposes the write counter (`SharedContext::version()`), bumped automatically when a `write()` guard drops. Codegen view functions take `&SharedContext<S>` and do `let shared = shared.read();`. |
+| Shared-state handlers (`WithShared`…) | ✅ | ✅ | Codegen multi-view dispatches `handler(model, &shared)` / `handler(model, value, &shared)`; clean handler names must match `#[ui_handler]` signatures. |
 | Hot reload | ✅ | n/a | Codegen requires a rebuild by design. |
 | Hot-reload state preservation | ⚠️ | n/a | Shared state survives; local model state resets on reload. |
 | Responsive breakpoints (`mobile-*`, …) | ❌ | ❌ | Parsed into `breakpoint_attributes` but applied by neither backend. `dampen check` rejects them with an explicit error. |

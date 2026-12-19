@@ -135,7 +135,10 @@ pub use traits::Backend;
 ///
 /// This module generates static Rust code from Dampen documents,
 /// eliminating runtime parsing overhead.
-pub use codegen::{CodegenError, CodegenOutput, generate_application, validate_handlers};
+pub use codegen::{
+    CodegenError, CodegenOutput, MultiViewView, generate_application,
+    generate_multi_view_application, validate_handlers,
+};
 
 /// Application state container for UI views.
 ///

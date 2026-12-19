@@ -3,4 +3,5 @@
 // This module exports all view modules.
 // The #[dampen_app] macro auto-discovers .dampen files in this directory.
 
+pub mod settings;
 pub mod window;

@@ -1,44 +1,44 @@
 // Auto-loaded UI module for {{WINDOW_NAME}} window.
 //
 // This file is automatically compiled and loads the corresponding {{WINDOW_NAME}}.dampen XML file.
+// It is shared-state ready: `create_app_state_with_shared` is wired to
+// `crate::shared::SharedState`, and the view can read `{shared.<field>}` in XML.
 
-use ::dampen::AppState;
-use dampen::{UiModel, dampen_ui, ui_handler, inventory_handlers};
+use crate::shared::SharedState;
+use ::dampen::{AppState, SharedContext};
+use dampen::{UiModel, dampen_ui, inventory_handlers, ui_handler};
 use serde::{Deserialize, Serialize};
-
-// Uncomment if using shared state:
-// use crate::shared::SharedState;
-// use ::dampen::SharedContext;
 
 /// Auto-load the {{WINDOW_NAME}}.dampen XML file.
 /// Path is relative to this file.
 #[dampen_ui("{{WINDOW_NAME}}.dampen")]
 mod _window {}
 
-/// The {{WINDOW_NAME}} model.
+/// The {{WINDOW_NAME}} model (view-local state).
 #[derive(Default, UiModel, Serialize, Deserialize, Clone, Debug)]
 pub struct Model {
     pub message: String,
 }
 
-/// Example handler for {{WINDOW_NAME}}
-/// Note: Handlers must be public for codegen mode to work
+/// Example simple handler for {{WINDOW_NAME}}.
 #[ui_handler]
 pub fn on_action(model: &mut Model) {
     model.message = "Action triggered!".to_string();
 }
 
-// Shared handlers use the same macro; the parameter order is fixed:
-// (model, value: String, shared: &SharedContext<SharedState>) or without
-// the value parameter. Example (uncomment together with the imports above):
+// Shared handlers use the same #[ui_handler] macro. Fixed parameter order:
+//   fn h(model: &mut Model, shared: &SharedContext<SharedState>)
+//   fn h(model: &mut Model, value: String, shared: &SharedContext<SharedState>)
+// Example (uncomment and add to inventory_handlers! below):
 //
 // #[ui_handler]
 // pub fn on_shared_action(
-//     _model: &mut Model,
+//     model: &mut Model,
 //     value: String,
 //     shared: &SharedContext<SharedState>,
 // ) {
-//     shared.write().last_action = value;
+//     shared.write().username = value.clone();
+//     model.message = value;
 // }
 
 // Declare all handlers in this module for build-time code generation.
@@ -48,36 +48,23 @@ inventory_handlers! {
     on_action
 }
 
-/// Create the AppState for the {{WINDOW_NAME}} window (no shared state).
-///
-/// Use this constructor when shared_model is NOT enabled in #[dampen_app].
+/// Create the AppState wired to the application shared state (used when
+/// `shared_model` is enabled in `#[dampen_app]` — the default scaffold).
+pub fn create_app_state_with_shared(
+    shared: SharedContext<SharedState>,
+) -> AppState<Model, SharedState> {
+    let document = _window::document();
+    let handler_registry = create_handler_registry();
+    AppState::with_shared(document, Model::default(), handler_registry, shared)
+}
+
+/// Create the AppState without shared context (legacy single-view projects).
+#[allow(dead_code)]
 pub fn create_app_state() -> AppState<Model> {
     let document = _window::document();
     let handler_registry = create_handler_registry();
     AppState::with_handlers(document, handler_registry)
 }
 
-// Create the AppState WITH shared context (for shared state across views).
-//
-// Use this constructor when shared_model IS enabled in #[dampen_app].
-// The macro automatically calls this function and passes the SharedContext.
-//
-// To enable:
-// 1. Create `src/shared.rs` with your SharedState model
-// 2. Uncomment the imports at the top of this file
-// 3. Uncomment this function
-// 4. Add `shared_model = "SharedState"` to #[dampen_app] in main.rs
-/*
-pub fn create_app_state_with_shared(
-    shared: SharedContext<SharedState>,
-) -> AppState<Model, SharedState> {
-    let document = _window::document();
-    let handlers = create_handler_registry();
-    let model = Model::default();
-    AppState::with_shared(document, model, handlers, shared)
-}
-*/
-
-// Navigation between views is built in: use `on_click="switch_to_<view>"`
-// (or `goto_<view>`) in the XML, where `<view>` is another view's file name
-// (e.g. `switch_to_window`). No Rust handler is needed for navigation.
+// Navigation is built in: `on_click="goto_window"` (or `switch_to_<view>`)
+// switches views; `set_theme:'light'` / `'dark'` change the theme.

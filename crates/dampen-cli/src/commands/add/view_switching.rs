@@ -107,6 +107,12 @@ pub fn activate_view_switching(project_root: &Path) -> Result<(), ViewSwitchErro
             source,
         })?;
 
+    // Projects generated with shared state/multi-view already have built-in
+    // navigation (`goto_<view>` / `switch_to_<view>`): nothing to change.
+    if has_active_shared_model(&content) {
+        return Ok(());
+    }
+
     // Step 1: Uncomment or add SwitchToView to Message enum
     let content = uncomment_or_add_switch_message(&content)?;
 
@@ -120,6 +126,14 @@ pub fn activate_view_switching(project_root: &Path) -> Result<(), ViewSwitchErro
     })?;
 
     Ok(())
+}
+
+/// True when `main.rs` already enables `shared_model` (not commented out).
+fn has_active_shared_model(content: &str) -> bool {
+    content.lines().any(|line| {
+        let trimmed = line.trim_start();
+        !trimmed.starts_with("//") && trimmed.starts_with("shared_model")
+    })
 }
 
 /// Uncomment or add `SwitchToView(CurrentView)` to Message enum
@@ -285,6 +299,29 @@ mod tests {
         let result = detect_second_window(temp.path());
         assert!(result.is_ok());
         assert!(result.unwrap());
+    }
+
+    #[test]
+    fn test_activate_view_switching_skips_shared_projects() {
+        let temp = TempDir::new().unwrap();
+        let main_path = temp.path().join("src/main.rs");
+        fs::create_dir_all(temp.path().join("src")).unwrap();
+        let original = r#"
+#[dampen_app(
+    ui_dir = "src/ui",
+    shared_model = "SharedState",
+)]
+struct App;
+"#;
+        fs::write(&main_path, original).unwrap();
+
+        activate_view_switching(temp.path()).unwrap();
+
+        let after = fs::read_to_string(&main_path).unwrap();
+        assert_eq!(
+            after, original,
+            "shared projects already have built-in navigation"
+        );
     }
 
     #[test]

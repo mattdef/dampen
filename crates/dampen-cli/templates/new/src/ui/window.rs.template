@@ -2,42 +2,54 @@
 //
 // This file is automatically compiled and loads the corresponding window.dampen XML file.
 
-use ::dampen::AppState;
+use crate::shared::SharedState;
+use ::dampen::{AppState, SharedContext};
 use dampen::{UiModel, dampen_ui, inventory_handlers, ui_handler};
 use serde::{Deserialize, Serialize};
 
-/// Auto-load the app.dampen XML file.
+/// Auto-load the window.dampen XML file.
 /// Path is relative to this file (src/ui/).
 #[dampen_ui("window.dampen")]
-mod _app {}
+mod _window {}
 
-/// The application model.
+/// The application model (view-local state).
 #[derive(Default, UiModel, Serialize, Deserialize, Clone, Debug)]
 pub struct Model {
     pub message: String,
 }
 
-/// Example handler - updates the message
+/// Simple handler: updates the view-local message.
 #[ui_handler]
 pub fn greet(model: &mut Model) {
     model.message = "It's a good start !".to_string();
+}
+
+/// Shared handler: reads the shared state written by other views.
+#[ui_handler]
+pub fn read_shared(model: &mut Model, shared: &SharedContext<SharedState>) {
+    let guard = shared.read();
+    model.message = format!(
+        "Shared says: {} ({} notifications)",
+        guard.username, guard.notification_count
+    );
 }
 
 // Declare all handlers in this module for build-time code generation.
 // `inventory_handlers!` also generates `create_handler_registry()`, which
 // auto-registers every #[ui_handler] function listed here.
 inventory_handlers! {
-    greet
+    greet,
+    read_shared
 }
 
-/// Create the AppState for this application.
-pub fn create_app_state() -> AppState<Model> {
-    let document = _app::document();
+/// Create the AppState wired to the application shared state.
+pub fn create_app_state_with_shared(
+    shared: SharedContext<SharedState>,
+) -> AppState<Model, SharedState> {
+    let document = _window::document();
     let handler_registry = create_handler_registry();
-    AppState::with_handlers(document, handler_registry)
+    AppState::with_shared(document, Model::default(), handler_registry, shared)
 }
 
-// To switch views from XML, add another `src/ui/<name>.dampen` + `.rs`
-// (e.g. `dampen add --ui settings`) and use a built-in navigation handler
-// in the XML: <button label="Settings" on_click="switch_to_settings" />
-// (also `goto_settings`). No Rust handler is needed for navigation.
+// Navigation is built in: `on_click="goto_settings"` / `"switch_to_settings"`
+// in the XML switches to the `settings` view (no Rust handler needed).

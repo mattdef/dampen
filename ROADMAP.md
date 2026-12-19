@@ -4,7 +4,7 @@
 
 **Declarative UI framework for Rust with Iced backend, hot-reloading and advanced styling**
 
-[![Version](https://img.shields.io/badge/version-0.3.4-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.5-blue)](CHANGELOG.md)
 [![Status](https://img.shields.io/badge/status-Active%20Development-yellow)](README.md)
 [![Rust](https://img.shields.io/badge/rust-1.90+-orange)](https://rust-lang.org)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-green)](LICENSE-MIT)
@@ -63,7 +63,7 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 | ------------------ | ------ | ------------------------------- |
 | Version Validation | ✅     | XML schema validation           |
 | Interpreted Mode   | ✅     | Runtime parsing with hot-reload |
-| Codegen Mode       | ⚠️     | Single-view code generation; shared state and multi-view are interpreted-only |
+| Codegen Mode       | ⚠️     | Single-view + multi-view + shared state supported since 0.3.5 (see FEATURE_MATRIX) |
 | Parity Tests       | ⚠️     | Parsing parity only; rendering/behavior parity is tracked as P1.3 |
 | Benchmarks         | ✅     | Performance metrics             |
 

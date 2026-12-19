@@ -94,8 +94,16 @@ fn test_generated_model_has_ui_model_derive() {
         "Should define Model struct"
     );
     assert!(
-        rs_content.contains("use dampen::{UiModel, dampen_ui, ui_handler, inventory_handlers}"),
+        rs_content.contains("use dampen::{UiModel, dampen_ui, inventory_handlers, ui_handler}"),
         "Should import UiModel and handler macros"
+    );
+    assert!(
+        rs_content.contains("pub fn create_app_state_with_shared"),
+        "Generated view should be shared-state ready"
+    );
+    assert!(
+        rs_content.contains("SharedContext<SharedState>"),
+        "Generated view should use the shared state"
     );
 }
 

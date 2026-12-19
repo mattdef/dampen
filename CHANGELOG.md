@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-19
+
+### Added
+
+- **Multi-view codegen**: new `generate_multi_view_application` (`dampen-core::codegen::multi_view`) generates a complete multi-view application from several `.dampen` views: per-view modules, `CurrentView`, root `App` with `init`/`update`/`view`/`theme`/`subscription`, shared-state wiring (`&SharedContext<S>` in update/view, `let shared = shared.read();` for `{shared.*}` bindings), built-in `goto_<view>` / `switch_to_<view>` navigation and `set_theme` interception, single merged theme/style code generation. `macro-shared-state` is now a CI-checked multi-view codegen example.
+- **Rich handler inventory**: `codegen::inventory::{MultiViewHandler, extract_multi_view_handlers_from_file, extract_ui_model_type_from_file}` detect shared-context parameters, `&str` vs `String` values and `Task`/`Command` returns.
+- **`dampen new` generates a complete multi-view, shared-state application** by default: `src/shared.rs` (`SharedState`), `window` + `settings` views (both with `create_app_state_with_shared`), `#[dampen_app(shared_model = "SharedState")]` active, `{shared.*}` bindings, shared handlers (`shared.write()`), built-in `goto_settings` / `goto_window` navigation (no `SwitchToView` variant to add), theme buttons, auto-registered handlers. Compiles in interpreted and codegen modes with zero manual wiring.
+- **`dampen add --ui <view>` scaffolds shared-state-ready views** (`create_app_state_with_shared`, `{shared.username}`, `goto_window` back button) and no longer rewrites `src/main.rs` for projects where `shared_model` is already active.
+- Multi-view `build.rs` template (and all example build scripts): auto-detects multi-view/shared projects and calls the multi-view generator; single-view path unchanged. `macro-shared-state` codegen branch uses the generated root `App`.
+- Regression tests: `multi_view_codegen_tests.rs` (generation, shared dispatch, navigation, unknown-handler error, inventory extraction), CLI tests for the new scaffold and `dampen add` no-op on shared projects, `view_switching` skip test.
+
+### Changed
+
+- `#[dampen_app]` built-in `set_theme:'name'` now applies to every view's theme context (previously only the current view, so the theme reverted on view switch).
+- `build.rs` ignores `theme/*.dampen` files when discovering views (fixes false multi-view detection with the bundled theme file).
+
 ## [0.3.4] - 2026-12-19
 
 ### Added
@@ -449,7 +465,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Getting started guide
 - API documentation
 
-[Unreleased]: https://github.com/mattdef/dampen/compare/v0.3.4...HEAD
+[Unreleased]: https://github.com/mattdef/dampen/compare/v0.3.5...HEAD
+[0.3.5]: https://github.com/mattdef/dampen/releases/tag/v0.3.5
 [0.3.4]: https://github.com/mattdef/dampen/releases/tag/v0.3.4
 [0.3.3]: https://github.com/mattdef/dampen/releases/tag/v0.3.3
 [0.3.2]: https://github.com/mattdef/dampen/releases/tag/v0.3.2

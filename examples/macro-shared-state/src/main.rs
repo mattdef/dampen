@@ -176,11 +176,11 @@ include!(concat!(env!("OUT_DIR"), "/ui_generated.rs"));
 pub fn main() -> iced::Result {
     println!("🚀 Running in codegen mode (production)");
 
-    iced::application(window::new_model, window::update_model, window::view_model)
+    iced::application(App::init, App::update, App::view)
         .window_size(iced::Size::new(500.0, 600.0))
         .centered()
-        .theme(window::theme)
-        .title("Dampen Hello World!")
-        .subscription(|_model| window::subscription_model())
+        .theme(App::theme)
+        .title("Dampen Shared State")
+        .subscription(App::subscription)
         .run()
 }

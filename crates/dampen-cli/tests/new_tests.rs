@@ -131,6 +131,108 @@ fn test_new_substitutes_project_name_in_readme() {
 }
 
 #[test]
+fn test_new_scaffolds_multiview_and_shared_state_ready() {
+    let temp = TempDir::new().unwrap();
+    let project_name = "shared-app";
+
+    dampen_cmd()
+        .arg("new")
+        .arg(project_name)
+        .current_dir(temp.path())
+        .assert()
+        .success();
+
+    let root = temp.path().join(project_name);
+
+    // Both views + shared state files are generated.
+    for rel in [
+        "src/shared.rs",
+        "src/ui/window.rs",
+        "src/ui/window.dampen",
+        "src/ui/settings.rs",
+        "src/ui/settings.dampen",
+    ] {
+        assert!(root.join(rel).exists(), "{rel} should be generated");
+    }
+
+    let main_rs = fs::read_to_string(root.join("src/main.rs")).unwrap();
+    assert!(main_rs.contains("mod shared;"));
+    assert!(
+        main_rs.contains("shared_model = \"SharedState\""),
+        "shared state must be active by default"
+    );
+    assert!(
+        !main_rs.contains("SwitchToView"),
+        "built-in navigation needs no SwitchToView message variant"
+    );
+
+    let mod_rs = fs::read_to_string(root.join("src/ui/mod.rs")).unwrap();
+    assert!(mod_rs.contains("pub mod window;"));
+    assert!(mod_rs.contains("pub mod settings;"));
+
+    let shared_rs = fs::read_to_string(root.join("src/shared.rs")).unwrap();
+    assert!(shared_rs.contains("pub struct SharedState"));
+
+    let window_rs = fs::read_to_string(root.join("src/ui/window.rs")).unwrap();
+    assert!(window_rs.contains("create_app_state_with_shared"));
+    assert!(window_rs.contains("inventory_handlers!"));
+
+    let settings_rs = fs::read_to_string(root.join("src/ui/settings.rs")).unwrap();
+    assert!(settings_rs.contains("fn create_app_state_with_shared"));
+    assert!(settings_rs.contains("shared.write()"));
+
+    let window_xml = fs::read_to_string(root.join("src/ui/window.dampen")).unwrap();
+    assert!(window_xml.contains("{shared.username}"));
+    assert!(window_xml.contains("goto_settings"));
+
+    let settings_xml = fs::read_to_string(root.join("src/ui/settings.dampen")).unwrap();
+    assert!(settings_xml.contains("goto_window"));
+    assert!(settings_xml.contains("set_theme"));
+}
+
+#[test]
+fn test_add_view_on_shared_project_leaves_main_rs_untouched() {
+    let temp = TempDir::new().unwrap();
+    let project_name = "shared-app-add";
+
+    dampen_cmd()
+        .arg("new")
+        .arg(project_name)
+        .current_dir(temp.path())
+        .assert()
+        .success();
+
+    let root = temp.path().join(project_name);
+    let before = fs::read_to_string(root.join("src/main.rs")).unwrap();
+
+    dampen_cmd()
+        .arg("add")
+        .arg("--ui")
+        .arg("reports")
+        .current_dir(&root)
+        .assert()
+        .success();
+
+    let after = fs::read_to_string(root.join("src/main.rs")).unwrap();
+    assert_eq!(
+        before, after,
+        "main.rs must not be rewritten when shared_model is already active"
+    );
+
+    let reports_rs = fs::read_to_string(root.join("src/ui/reports.rs")).unwrap();
+    assert!(reports_rs.contains("create_app_state_with_shared"));
+    assert!(reports_rs.contains("SharedContext<SharedState>"));
+    assert!(!reports_rs.contains("pub fn create_handler_registry"));
+
+    let reports_xml = fs::read_to_string(root.join("src/ui/reports.dampen")).unwrap();
+    assert!(reports_xml.contains("{shared.username}"));
+    assert!(reports_xml.contains("goto_window"));
+
+    let mod_rs = fs::read_to_string(root.join("src/ui/mod.rs")).unwrap();
+    assert!(mod_rs.contains("pub mod reports;"));
+}
+
+#[test]
 fn test_new_creates_valid_xml() {
     let temp = TempDir::new().unwrap();
     let project_name = "valid-xml-test";

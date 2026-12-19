@@ -13,6 +13,13 @@ versions are immutable, the whole set is re-released as **0.3.3**
 (workspace version bump). The `dampen new` template already expects
 the crates.io version dependency (`{{DAMPEN_VERSION}}` → 0.3.3).
 
+**0.3.5 (published and verified 2026-12-19):** multi-view codegen
+(`generate_multi_view_application`), `dampen new` scaffolding a complete
+2-view + shared-state app, shared-ready `dampen add` views, multi-view
+`build.rs`. All six crates published at 0.3.5 in the same order;
+verified by a fresh `dampen new` scaffold compiling in interpreted and
+codegen modes plus `dampen add --ui reports` without touching `main.rs`.
+
 **0.3.4 (published and verified 2026-12-19):** contains the
 multi-view / shared-state simplification (`#[ui_handler]`
 auto-registration, generated `create_handler_registry()`, built-in

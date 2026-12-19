@@ -3,10 +3,34 @@
 use ::dampen::parse;
 
 #[test]
-fn test_ui_compilation() {
-    // This test ensures the UI XML is valid
-    let xml = include_str!("../src/ui/window.dampen");
-    let result = parse(xml);
-    
-    assert!(result.is_ok(), "UI XML should be valid: {:?}", result.err());
+fn test_ui_files_are_valid() {
+    for (name, xml) in [
+        ("window.dampen", include_str!("../src/ui/window.dampen")),
+        ("settings.dampen", include_str!("../src/ui/settings.dampen")),
+    ] {
+        let result = parse(xml);
+        assert!(result.is_ok(), "{name} should be valid: {:?}", result.err());
+    }
+}
+
+#[test]
+fn test_multi_view_and_shared_state_are_wired() {
+    let main_rs = include_str!("../src/main.rs");
+    assert!(main_rs.contains("shared_model = \"SharedState\""));
+    assert!(main_rs.contains("mod shared;"));
+
+    let window_rs = include_str!("../src/ui/window.rs");
+    assert!(window_rs.contains("fn create_app_state_with_shared"));
+    assert!(window_rs.contains("SharedContext<SharedState>"));
+
+    let settings_rs = include_str!("../src/ui/settings.rs");
+    assert!(settings_rs.contains("fn create_app_state_with_shared"));
+    assert!(settings_rs.contains("shared.write()"));
+
+    let window_xml = include_str!("../src/ui/window.dampen");
+    assert!(window_xml.contains("{shared.username}"));
+    assert!(window_xml.contains("goto_settings"));
+
+    let settings_xml = include_str!("../src/ui/settings.dampen");
+    assert!(settings_xml.contains("goto_window"));
 }

@@ -1,0 +1,51 @@
+// Auto-loaded settings view for {{PROJECT_NAME}}.
+//
+// Edits the application shared state: every change is visible from the
+// window view immediately.
+
+use crate::shared::SharedState;
+use ::dampen::{AppState, SharedContext};
+use dampen::{UiModel, dampen_ui, inventory_handlers, ui_handler};
+use serde::{Deserialize, Serialize};
+
+#[dampen_ui("settings.dampen")]
+mod _settings {}
+
+/// View-local model (the shared data lives in `crate::shared::SharedState`).
+#[derive(Default, UiModel, Serialize, Deserialize, Clone, Debug)]
+pub struct Model {
+    pub draft_name: String,
+}
+
+/// Shared handler: writes every keystroke into the shared state.
+///
+/// Canonical shared handler signature: `(model, value, &SharedContext<S>)`.
+#[ui_handler]
+pub fn name_changed(model: &mut Model, value: String, shared: &SharedContext<SharedState>) {
+    model.draft_name = value.clone();
+    shared.write().username = value;
+}
+
+/// Shared handler without value: `(model, &SharedContext<S>)`.
+#[ui_handler]
+pub fn notify(_model: &mut Model, shared: &SharedContext<SharedState>) {
+    shared.write().notification_count += 1;
+}
+
+// Auto-registers the handlers above and generates create_handler_registry().
+inventory_handlers! {
+    name_changed,
+    notify
+}
+
+/// Create the AppState wired to the application shared state.
+pub fn create_app_state_with_shared(
+    shared: SharedContext<SharedState>,
+) -> AppState<Model, SharedState> {
+    let document = _settings::document();
+    let handler_registry = create_handler_registry();
+    AppState::with_shared(document, Model::default(), handler_registry, shared)
+}
+
+// Navigation is built in: `on_click="goto_window"` returns to the window view.
+// `set_theme:'light'` / `set_theme:'dark'` are built-in theme actions.

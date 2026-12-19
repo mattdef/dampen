@@ -24,12 +24,18 @@
             <base color="lightgreen" />
         </style>
     </styles>
-    <column padding="20" spacing="20">
+    <column padding="20" spacing="16">
         <container class="ctr_sample">
             <text value="Hello, Dampen!" size="32" weight="bold" padding="10" />
             <rule direction="horizontal" />
-            <space height="20" />
-            <button label="Click me!" class="btn_sample" on_click="greet" />
+            <space height="10" />
+            <text value="Shared user: {shared.username}" size="18" />
+            <text value="Notifications: {shared.notification_count}" size="18" />
+            <row spacing="10">
+                <button label="Click me!" class="btn_sample" on_click="greet" />
+                <button label="Read shared" class="btn_sample" on_click="read_shared" />
+                <button label="Settings" class="btn_sample" on_click="goto_settings" />
+            </row>
             <text
                 class="tx_center"
                 value="{message}"
