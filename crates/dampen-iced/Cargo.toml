@@ -21,7 +21,10 @@ chrono = { version = "0.4", features = ["serde"] }
 
 [dev-dependencies]
 criterion = "0.5"
-dampen = { workspace = true }
+# Path-only (no version) so `cargo publish` does not require the
+# facade to be on crates.io first: macro expansion in tests emits
+# ::dampen:: paths, but dev-dependencies are stripped on publish.
+dampen = { path = "../dampen" }
 dampen-macros = { workspace = true }
 serde = { workspace = true }
 
