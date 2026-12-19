@@ -30,12 +30,12 @@ mod ui;
 // mod shared;
 
 #[cfg(feature = "interpreted")]
-use dampen_iced::HandlerMessage;
+use ::dampen::HandlerMessage;
 #[cfg(feature = "interpreted")]
-use dampen_macros::dampen_app;
+use dampen::dampen_app;
 
 #[cfg(all(feature = "interpreted", debug_assertions))]
-use dampen_dev::FileEvent;
+use ::dampen::FileEvent;
 
 /// Application messages (interpreted mode)
 #[cfg(feature = "interpreted")]
@@ -110,15 +110,10 @@ pub fn main() -> iced::Result {
     println!("🚀 Running in codegen mode (production)");
 
     iced::application(window::new_model, window::update_model, window::view_model)
-        .window(
-            window::window_settings()
-                .default_size(500, 400)
-                .min_size(400, 300)
-                .build(),
-        )
+        .window_size(iced::Size::new(500.0, 400.0))
         .theme(window::theme)
         .title("{{PROJECT_NAME}}")
-        .subscription(window::subscription_model())
+        .subscription(|_model| window::subscription_model())
         .exit_on_close_request(false)
         .run()
 }

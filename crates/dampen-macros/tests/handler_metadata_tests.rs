@@ -2,8 +2,6 @@
 //!
 //! These tests verify that the #[ui_handler] macro correctly emits
 //! HandlerInfo metadata for build-time code generation.
-
-#![allow(clippy::assertions_on_constants)]
 use dampen_core::codegen::{HandlerInfo, HandlerSignatureType};
 
 // Test module to simulate generated code
@@ -33,54 +31,6 @@ mod test_handlers {
     // pub fn on_submit(model: &mut Model) -> Command<Message> {
     //     Command::none()
     // }
-}
-
-#[test]
-fn test_simple_handler_metadata() {
-    // This test will verify that HandlerInfo metadata is emitted
-    // Once the macro is implemented, it should generate a HANDLER_REGISTRY static
-
-    // For now, this test is a placeholder that will fail
-    // The macro implementation should make this pass
-
-    // Expected: HANDLER_REGISTRY contains metadata for on_click
-    // let handlers = test_handlers::HANDLER_REGISTRY;
-    // assert_eq!(handlers.len(), 2);
-
-    // let on_click = handlers.iter().find(|h| h.name == "on_click").unwrap();
-    // assert_eq!(on_click.signature_type, HandlerSignatureType::Simple);
-    // assert_eq!(on_click.param_types, &["&mut Model"]);
-    // assert_eq!(on_click.return_type, "()");
-
-    // TODO: Implement macro to make this test pass
-    assert!(true, "Placeholder test - will be implemented with macro");
-}
-
-#[test]
-fn test_handler_with_value_metadata() {
-    // Expected: HANDLER_REGISTRY contains metadata for on_input
-    // let handlers = test_handlers::HANDLER_REGISTRY;
-
-    // let on_input = handlers.iter().find(|h| h.name == "on_input").unwrap();
-    // assert_eq!(on_input.signature_type, HandlerSignatureType::WithValue);
-    // assert_eq!(on_input.param_types, &["&mut Model", "String"]);
-    // assert_eq!(on_input.return_type, "()");
-
-    // TODO: Implement macro to make this test pass
-    assert!(true, "Placeholder test - will be implemented with macro");
-}
-
-#[test]
-fn test_handler_source_location() {
-    // Expected: HANDLER_REGISTRY contains source file and line info
-    // let handlers = test_handlers::HANDLER_REGISTRY;
-
-    // let on_click = handlers.iter().find(|h| h.name == "on_click").unwrap();
-    // assert!(on_click.source_file.contains("handler_metadata_tests.rs"));
-    // assert!(on_click.source_line > 0);
-
-    // TODO: Implement macro to make this test pass
-    assert!(true, "Placeholder test - will be implemented with macro");
 }
 
 #[test]

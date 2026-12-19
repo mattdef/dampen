@@ -85,20 +85,10 @@ pub fn process_inventory_handlers(input: TokenStream) -> TokenStream {
         /// This constant is used by build.rs to discover available handlers
         /// and generate the appropriate Message enum and update logic.
         #[doc(hidden)]
-        pub const HANDLER_INVENTORY: &[&::dampen_core::codegen::HandlerInfo] = &[
+        pub const HANDLER_INVENTORY: &[&::dampen::codegen::HandlerInfo] = &[
             #(#metadata_refs),*
         ];
     };
 
     output.into()
-}
-
-#[cfg(test)]
-#[allow(clippy::assertions_on_constants)]
-mod tests {
-    #[test]
-    fn test_inventory_generation() {
-        // This is tested via integration tests
-        assert!(true, "Inventory generation tested via integration tests");
-    }
 }

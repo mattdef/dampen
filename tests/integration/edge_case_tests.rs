@@ -2,8 +2,6 @@
 //!
 //! Tests all edge cases identified in spec.md Section "Edge Cases"
 //! to ensure robust error handling and graceful degradation.
-
-#![allow(clippy::assertions_on_constants)]
 use dampen_core::binding::UiBindable;
 use dampen_core::handler::HandlerRegistry;
 use dampen_core::parser;
@@ -98,8 +96,8 @@ fn test_rapid_successive_saves() {
 
     // Simulate rapid successive saves (no sleep between them)
     // In practice, the debouncer would batch these together
-    let result1 = attempt_hot_reload(xml_v2, &state, &mut context, || create_test_handlers());
-    let result2 = attempt_hot_reload(xml_v3, &state, &mut context, || create_test_handlers());
+    let result1 = attempt_hot_reload(xml_v2, &state, &mut context, create_test_handlers);
+    let result2 = attempt_hot_reload(xml_v3, &state, &mut context, create_test_handlers);
 
     // Both should succeed
     assert!(
@@ -251,7 +249,6 @@ fn test_mode_switching() {
         // In release mode (codegen)
         // XML is parsed at build time, not runtime
         // This test would use generated code instead
-        assert!(true, "Release mode uses pre-generated code");
     }
 }
 
@@ -353,7 +350,7 @@ fn test_hot_reload_state_persistence_on_error() {
     let mut context = HotReloadContext::<TestModel>::new();
 
     // Attempt reload with invalid XML
-    let result = attempt_hot_reload(invalid_xml, &state, &mut context, || create_test_handlers());
+    let result = attempt_hot_reload(invalid_xml, &state, &mut context, create_test_handlers);
 
     // Reload should fail
     assert!(

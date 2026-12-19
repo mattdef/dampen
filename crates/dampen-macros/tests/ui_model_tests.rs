@@ -20,6 +20,9 @@ struct ComplexModel {
 }
 
 /// Test model with #[ui_skip]
+// `internal_cache` is read via the `UiModel`-generated field access,
+// not directly, hence the allow.
+#[allow(dead_code)]
 #[derive(UiModel, Debug, Clone, Default)]
 struct SkippedModel {
     visible: String,
@@ -32,7 +35,7 @@ fn test_simple_field_accessors() {
     let model = SimpleModel {
         name: "Test".to_string(),
         count: 42,
-        ratio: 3.14,
+        ratio: 3.25,
         active: true,
     };
 
@@ -41,7 +44,7 @@ fn test_simple_field_accessors() {
         Some(BindingValue::String("Test".to_string()))
     );
     assert_eq!(model.get_field(&["count"]), Some(BindingValue::Integer(42)));
-    assert_eq!(model.get_field(&["ratio"]), Some(BindingValue::Float(3.14)));
+    assert_eq!(model.get_field(&["ratio"]), Some(BindingValue::Float(3.25)));
     assert_eq!(model.get_field(&["active"]), Some(BindingValue::Bool(true)));
 }
 
@@ -181,14 +184,6 @@ fn test_binding_value_conversions() {
     assert_eq!(opt_none_val, BindingValue::None);
 }
 
-// Helper for tests
-fn default_complex_model() -> ComplexModel {
-    ComplexModel {
-        items: Vec::new(),
-        maybe_value: None,
-    }
-}
-
 #[test]
 fn test_to_display_string() {
     assert_eq!(
@@ -196,7 +191,7 @@ fn test_to_display_string() {
         "hello"
     );
     assert_eq!(BindingValue::Integer(42).to_display_string(), "42");
-    assert_eq!(BindingValue::Float(3.14).to_display_string(), "3.14");
+    assert_eq!(BindingValue::Float(3.25).to_display_string(), "3.25");
     assert_eq!(BindingValue::Bool(true).to_display_string(), "true");
     assert_eq!(BindingValue::List(vec![]).to_display_string(), "[0 items]");
     assert_eq!(BindingValue::None.to_display_string(), "");
@@ -204,18 +199,15 @@ fn test_to_display_string() {
 
 #[test]
 fn test_to_bool() {
-    assert_eq!(BindingValue::String("hello".to_string()).to_bool(), true);
-    assert_eq!(BindingValue::String("".to_string()).to_bool(), false);
-    assert_eq!(BindingValue::Integer(42).to_bool(), true);
-    assert_eq!(BindingValue::Integer(0).to_bool(), false);
-    assert_eq!(BindingValue::Float(1.0).to_bool(), true);
-    assert_eq!(BindingValue::Float(0.0).to_bool(), false);
-    assert_eq!(BindingValue::Bool(true).to_bool(), true);
-    assert_eq!(BindingValue::Bool(false).to_bool(), false);
-    assert_eq!(
-        BindingValue::List(vec![BindingValue::Integer(1)]).to_bool(),
-        true
-    );
-    assert_eq!(BindingValue::List(vec![]).to_bool(), false);
-    assert_eq!(BindingValue::None.to_bool(), false);
+    assert!(BindingValue::String("hello".to_string()).to_bool());
+    assert!(!BindingValue::String("".to_string()).to_bool());
+    assert!(BindingValue::Integer(42).to_bool());
+    assert!(!BindingValue::Integer(0).to_bool());
+    assert!(BindingValue::Float(1.0).to_bool());
+    assert!(!BindingValue::Float(0.0).to_bool());
+    assert!(BindingValue::Bool(true).to_bool());
+    assert!(!BindingValue::Bool(false).to_bool());
+    assert!(BindingValue::List(vec![BindingValue::Integer(1)]).to_bool());
+    assert!(!BindingValue::List(vec![]).to_bool());
+    assert!(!BindingValue::None.to_bool());
 }

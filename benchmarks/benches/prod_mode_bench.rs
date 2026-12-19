@@ -46,7 +46,7 @@ fn view_codegen_style(model: &Model) -> Element<'_, Message> {
 
     // This style mimics the generated code structure with explicit conversions
     iced::widget::column(vec![
-        iced::widget::text(format!("Counter: {}", count.to_string())).into(),
+        iced::widget::text(format!("Counter: {}", count)).into(),
         iced::widget::row(vec![
             iced::widget::button(iced::widget::text("-".to_string()))
                 .on_press(Message::Decrement)

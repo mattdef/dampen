@@ -259,6 +259,10 @@ impl HandlerRegistry {
     /// registry.dispatch("greet", model, None);
     /// ```
     pub fn dispatch(&self, handler_name: &str, model: &mut dyn Any, value: Option<String>) {
+        if !self.contains(handler_name) {
+            self.report_unknown_handler(handler_name);
+            return;
+        }
         if let Some(entry) = self.get(handler_name) {
             match entry {
                 HandlerEntry::Simple(h) => h(model),
@@ -329,6 +333,10 @@ impl HandlerRegistry {
         model: &mut dyn Any,
         value: Option<String>,
     ) -> Option<Box<dyn Any>> {
+        if !self.contains(handler_name) {
+            self.report_unknown_handler(handler_name);
+            return None;
+        }
         if let Some(entry) = self.get(handler_name) {
             match entry {
                 HandlerEntry::Simple(h) => {
@@ -393,6 +401,10 @@ impl HandlerRegistry {
         shared: &dyn Any,
         value: Option<String>,
     ) -> Option<Box<dyn Any>> {
+        if !self.contains(handler_name) {
+            self.report_unknown_handler(handler_name);
+            return None;
+        }
         let entry = self.get(handler_name)?;
 
         match entry {
@@ -429,9 +441,26 @@ impl HandlerRegistry {
         model: &mut dyn Any,
         event: CanvasEvent,
     ) {
+        if !self.contains(handler_name) {
+            self.report_unknown_handler(handler_name);
+            return;
+        }
         if let Some(HandlerEntry::WithCanvasEvent(h)) = self.get(handler_name) {
             h(model, event);
         }
+    }
+
+    /// Report dispatch to an unregistered handler.
+    ///
+    /// A typo'd `on_*` handler name used to fail silently (no-op).
+    /// This is a programming error the developer must see; validate
+    /// ahead of time with `dampen check --handlers <registry.json>`.
+    #[allow(clippy::print_stderr)]
+    fn report_unknown_handler(&self, handler_name: &str) {
+        eprintln!(
+            "[dampen] unknown handler '{handler_name}': no handler registered with this name \
+             (validate with `dampen check --handlers <registry.json>`)"
+        );
     }
 
     /// Check if a handler exists

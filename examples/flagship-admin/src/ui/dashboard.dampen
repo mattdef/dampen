@@ -1,0 +1,42 @@
+<dampen version="1.1" encoding="utf-8">
+    <container width="fill" height="fill" padding="24">
+        <column spacing="16" width="fill">
+            <text value="Flagship Admin" size="28" weight="bold" />
+            <text value="Signed in as {shared.username} - theme {shared.theme_name}" />
+            <row spacing="12">
+                <text_input
+                    value="{draft}"
+                    placeholder="New entry name"
+                    on_input="draft_changed"
+                    on_submit="add_entry"
+                    width="300"
+                />
+                <button label="Add" on_click="add_entry" />
+                <button label="Clear done" on_click="clear_done" />
+                <button label="Catalog" on_click="goto_catalog" />
+                <button label="Settings" on_click="goto_settings" />
+            </row>
+            <row spacing="12">
+                <text value="Filter:" />
+                <text_input
+                    value="{query}"
+                    placeholder="Filter entries"
+                    on_input="query_changed"
+                    width="240"
+                />
+            </row>
+            <text value="{status_text}" />
+            <scrollable>
+                <column spacing="8">
+                    <for each="entry" in="{visible}">
+                        <row spacing="12">
+                            <checkbox checked="{entry.done}" on_change="toggle_entry:{entry.id}" />
+                            <text value="{entry.name}" width="fill" />
+                            <button label="Delete" on_click="delete_entry:{entry.id}" />
+                        </row>
+                    </for>
+                </column>
+            </scrollable>
+        </column>
+    </container>
+</dampen>

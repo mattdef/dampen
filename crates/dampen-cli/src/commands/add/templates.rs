@@ -101,7 +101,7 @@ mod tests {
         // Verify it contains expected placeholders
         assert!(template.content.contains("{{WINDOW_NAME}}"));
         // Note: Current template only uses {{WINDOW_NAME}}, not separate pascal/title variants
-        assert!(template.content.contains("use dampen_core"));
+        assert!(template.content.contains("use dampen::"));
         assert!(template.content.contains("Model"));
     }
 

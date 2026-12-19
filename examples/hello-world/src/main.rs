@@ -19,12 +19,12 @@ compile_error!(
 mod ui;
 
 #[cfg(feature = "interpreted")]
-use dampen_iced::HandlerMessage;
+use ::dampen::HandlerMessage;
 #[cfg(feature = "interpreted")]
-use dampen_macros::dampen_app;
+use dampen::dampen_app;
 
 #[cfg(all(feature = "interpreted", debug_assertions))]
-use dampen_dev::FileEvent;
+use ::dampen::FileEvent;
 
 /// Application messages (interpreted mode)
 #[cfg(feature = "interpreted")]

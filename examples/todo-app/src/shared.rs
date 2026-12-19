@@ -3,7 +3,7 @@
 //! Currently unused in the simplified single-view architecture, but kept
 //! to demonstrate how shared state can be integrated with #[dampen_app].
 
-use dampen_macros::UiModel;
+use dampen::UiModel;
 use serde::{Deserialize, Serialize};
 
 /// Shared state accessible across multiple windows

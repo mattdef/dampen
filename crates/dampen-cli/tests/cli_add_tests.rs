@@ -2,6 +2,8 @@
 //!
 //! These tests verify the add command's behavior in various scenarios.
 
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
 use assert_cmd::Command;
 use predicates::prelude::*;
 use serial_test::serial;

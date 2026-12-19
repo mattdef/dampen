@@ -147,8 +147,7 @@ fn bench_hot_reload_with_cache(c: &mut Criterion) {
     group.bench_function(BenchmarkId::new("cache_miss", 100), |b| {
         b.iter(|| {
             let mut context = HotReloadContext::<BenchModel>::new();
-            let result =
-                attempt_hot_reload(black_box(&xml), &state, &mut context, || create_handlers());
+            let result = attempt_hot_reload(black_box(&xml), &state, &mut context, create_handlers);
             black_box(result);
         });
     });
@@ -157,11 +156,10 @@ fn bench_hot_reload_with_cache(c: &mut Criterion) {
     group.bench_function(BenchmarkId::new("cache_hit", 100), |b| {
         let mut context = HotReloadContext::<BenchModel>::new();
         // Prime the cache
-        let _ = attempt_hot_reload(&xml, &state, &mut context, || create_handlers());
+        let _ = attempt_hot_reload(&xml, &state, &mut context, create_handlers);
 
         b.iter(|| {
-            let result =
-                attempt_hot_reload(black_box(&xml), &state, &mut context, || create_handlers());
+            let result = attempt_hot_reload(black_box(&xml), &state, &mut context, create_handlers);
             black_box(result);
         });
     });

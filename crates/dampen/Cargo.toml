@@ -1,0 +1,27 @@
+[package]
+name = "dampen"
+version = { workspace = true }
+edition = { workspace = true }
+rust-version = { workspace = true }
+authors = { workspace = true }
+license = { workspace = true }
+repository = { workspace = true }
+documentation = { workspace = true }
+description = "Facade for Dampen: declarative XML UI for Iced (core + backend + macros + dev tooling)"
+publish = true
+keywords = ["ui", "iced", "declarative", "gui", "framework"]
+categories = ["gui"]
+
+[features]
+default = []
+codegen = ["dampen-core/codegen"]
+interpreted = ["dampen-core/interpreted"]
+
+[dependencies]
+dampen-core = { workspace = true }
+dampen-iced = { workspace = true }
+dampen-dev = { workspace = true }
+dampen-macros = { workspace = true }
+
+[lints]
+workspace = true

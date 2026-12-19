@@ -24,7 +24,7 @@ pub fn ui_model_derive(input: TokenStream) -> TokenStream {
     let available_fields_impl = generate_available_fields(name, fields);
 
     let expanded = quote! {
-        impl dampen_core::binding::UiBindable for #name {
+        impl ::dampen::binding::UiBindable for #name {
             #get_field_impl
             #available_fields_impl
         }
@@ -61,8 +61,8 @@ fn generate_get_field(_name: &syn::Ident, fields: &Fields) -> proc_macro2::Token
             // Generate single-field match arm
             arms.push(quote! {
                 [#field_name_str] => {
-                    use dampen_core::binding::ToBindingValue;
-                    Some(dampen_core::binding::BindingValue::from_value(&self.#field_name))
+                    use ::dampen::binding::ToBindingValue;
+                    Some(::dampen::binding::BindingValue::from_value(&self.#field_name))
                 }
             });
 
@@ -74,7 +74,7 @@ fn generate_get_field(_name: &syn::Ident, fields: &Fields) -> proc_macro2::Token
     }
 
     quote! {
-        fn get_field(&self, path: &[&str]) -> Option<dampen_core::binding::BindingValue> {
+        fn get_field(&self, path: &[&str]) -> Option<::dampen::binding::BindingValue> {
             if path.is_empty() {
                 return None;
             }

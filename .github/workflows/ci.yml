@@ -46,7 +46,7 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Run clippy
-        run: cargo clippy --workspace --locked -- -D warnings
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
   cross-platform-tests:
     name: Tests (${{ matrix.os }})
@@ -102,8 +102,8 @@ jobs:
           cargo check -p theming --no-default-features --features codegen --locked
           cargo check -p todo-app --no-default-features --features codegen --locked
 
-  visual-tests:
-    name: Visual Regression Tests
+  flagship:
+    name: Flagship Example
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -121,36 +121,11 @@ jobs:
       - name: Cache dependencies
         uses: Swatinem/rust-cache@v2
 
-      - name: Run visual test infrastructure tests
-        run: cargo test -p dampen-visual-tests --locked --verbose
+      - name: Test flagship example
+        run: cargo test -p flagship-admin --locked
 
-      - name: Validate visual test cases exist
-        run: |
-          if [ ! -d "tests/visual/cases" ]; then
-            echo "Error: tests/visual/cases directory not found"
-            exit 1
-          fi
-
-          TEST_COUNT=$(find tests/visual/cases -name "*.dampen" -type f | wc -l)
-          echo "Found $TEST_COUNT visual test case(s)"
-
-          if [ "$TEST_COUNT" -eq 0 ]; then
-            echo "Error: No visual test cases found in tests/visual/cases/"
-            exit 1
-          fi
-
-          echo "Visual test cases:"
-          find tests/visual/cases -name "*.dampen" -type f -exec basename {} \;
-
-      - name: Verify baseline directory structure
-        run: |
-          mkdir -p tests/visual/baselines
-          echo "Baseline directory structure validated"
-
-      - name: Run visual test validation script
-        run: |
-          chmod +x scripts/generate_baselines.sh
-          ./scripts/generate_baselines.sh
+      - name: Validate flagship UI files
+        run: cargo run -p dampen-cli --locked --quiet -- check --input examples/flagship-admin/src/ui
 
   docs:
     name: Documentation

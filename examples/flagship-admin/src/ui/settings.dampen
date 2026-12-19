@@ -1,0 +1,28 @@
+<dampen version="1.1" encoding="utf-8">
+    <container width="fill" height="fill" padding="24">
+        <column spacing="16" width="fill">
+            <text value="Settings" size="28" weight="bold" />
+            <text value="Current user: {shared.username}" />
+            <row spacing="12">
+                <text_input
+                    value="{display_name}"
+                    placeholder="Display name"
+                    on_input="name_changed"
+                    width="280"
+                />
+                <button label="Save" on_click="save_name" />
+            </row>
+            <text value="{status_text}" />
+            <row spacing="12">
+                <text value="Theme:" />
+                <button label="Light" on_click="set_theme:'light'" />
+                <button label="Dark" on_click="set_theme:'dark'" />
+            </row>
+            <row spacing="12">
+                <text value="Notifications: {shared.notifications}" />
+                <button label="Add notification" on_click="bump_notifications" />
+            </row>
+            <button label="Back to dashboard" on_click="goto_dashboard" width="200" />
+        </column>
+    </container>
+</dampen>

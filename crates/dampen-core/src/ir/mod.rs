@@ -12,7 +12,7 @@ pub use layout::{
 };
 pub use menu::MenuPosition;
 pub use node::InterpolatedPart;
-pub use node::{AttributeValue, EventBinding, EventKind, WidgetKind, WidgetNode};
+pub use node::{ALL_WIDGET_KINDS, AttributeValue, EventBinding, EventKind, WidgetKind, WidgetNode};
 pub use span::Span;
 pub use style::{
     Background, Border, BorderRadius, BorderStyle, Color, Gradient, ImageFit, Shadow,

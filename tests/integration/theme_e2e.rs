@@ -260,8 +260,6 @@ mod contract_theme_hot_reload_integration {
 
     #[test]
     fn integration_hot_reload_updates_theme_colors() {
-        let document = parse(SIMPLE_APP_XML).unwrap();
-
         let doc = create_light_dark_document_with_primaries("#3498db", "#5dade2");
         let mut ctx = ThemeContext::from_document(doc, None).unwrap();
 
@@ -284,8 +282,6 @@ mod contract_theme_hot_reload_integration {
 
     #[test]
     fn integration_hot_reload_preserves_active_theme() {
-        let document = parse(SIMPLE_APP_XML).unwrap();
-
         let doc = create_light_dark_document_with_primaries("#3498db", "#5dade2");
         let mut ctx = ThemeContext::from_document(doc, None).unwrap();
 

@@ -1,5 +1,5 @@
-use dampen_core::{AppState, HandlerRegistry};
-use dampen_macros::{UiModel, dampen_ui, inventory_handlers, ui_handler};
+use ::dampen::{AppState, HandlerRegistry};
+use dampen::{UiModel, dampen_ui, inventory_handlers, ui_handler};
 use serde::{Deserialize, Serialize};
 
 #[dampen_ui("window.dampen")]

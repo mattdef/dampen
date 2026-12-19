@@ -45,8 +45,8 @@ Dampen allows you to define your user interface in XML and render it via Iced.
 - ✅ **Declarative XML definitions**
 - ✅ **Advanced styling system** (themes, classes, state styles)
 - ✅ **Expression evaluation** in XML attributes
-- ✅ **Broad Iced widget support** (~40 widgets: text, buttons, inputs, layouts, tables, trees, menus, pickers, canvas)
-- ✅ **Handler registry validated by `dampen check`** (runtime dispatch in interpreted mode, typed message enum in codegen)
+- ✅ **Broad Iced widget support** (43 built-in widget kinds: text, buttons, inputs, layouts, tables, trees, menus, pickers, canvas — see [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md) for per-widget/per-mode status)
+- ✅ **Handler registry validated by `dampen check`** (runtime dispatch in interpreted mode reports unknown handlers on stderr instead of silently ignoring them; typed message enum in codegen)
 - ✅ **Radio button groups** with single-selection behavior
 - ✅ **Data binding** with `#[derive(UiModel)]`
 - ✅ **CLI validation** tools for syntax checking
@@ -56,8 +56,9 @@ Dampen allows you to define your user interface in XML and render it via Iced.
 > **Codegen status (0.3.2):** compile-time code generation currently supports
 > single-view applications. Multi-view applications and shared state are
 > interpreted-only until the P1 work in [ROADMAP.md](ROADMAP.md) is completed.
-> Responsive breakpoint attributes are parsed but not yet applied by the Iced
-> backend; see the roadmap before relying on them.
+> Responsive breakpoint attributes are parsed but applied by neither
+> backend; `dampen check` rejects them with an explicit error. See
+> [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md).
 
 ## Installation
 
@@ -269,7 +270,7 @@ Dampen supports two compilation modes optimized for different use cases:
 
 - ✅ **Fast iteration**: Hot-reload UI changes without recompiling
 - ✅ **Runtime parsing**: XML loaded and parsed at application startup
-- ✅ **Fast feedback**: Hot-reload target is <300ms (measured in release builds)
+- ✅ **Fast feedback**: Hot-reload latency measured at ~1 ms (100 widgets) to ~80 ms (1 000 widgets) in release builds — see [docs/PERFORMANCE.md](docs/PERFORMANCE.md)
 - ✅ **Debugging friendly**: Error overlays with detailed messages
 
 ```bash
@@ -389,6 +390,7 @@ See the [examples/](examples/) directory for progressive demonstrations:
 | **styling** | Classes, gradients, layout and state styles |
 | **theming** | Theme palettes, inheritance and runtime switching |
 | **macro-shared-state** | Shared state across views with `#[dampen_app]` |
+| **flagship-admin** | Manually wired multi-view app: forms, list, data table, themes, shared state, hot reload, window persistence (acceptance example) |
 | **widget-showcase** | Demonstration of all widgets |
 
 ## CLI Commands
@@ -408,6 +410,7 @@ dampen inspect --file ui/main.dampen --codegen --handlers increment,decrement
 ## Documentation
 
 - **[API Documentation](https://docs.rs/dampen-core)** - Complete Rustdoc
+- **[Feature Matrix](docs/FEATURE_MATRIX.md)** - What works, per widget and per mode (single source of truth)
 - **[XML Schema Reference](docs/XML_SCHEMA.md)** - Widgets and attributes
 - **[Styling Guide](docs/STYLING.md)** - Themes, classes, state styles
 - **[Examples](examples/README.md)** - Progressive example projects

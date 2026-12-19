@@ -1,6 +1,5 @@
 //! Integration tests for radio button single-selection behavior
 
-#![allow(clippy::assertions_on_constants)]
 use dampen_core::{handler::HandlerRegistry, parse};
 use dampen_iced::DampenWidgetBuilder;
 use dampen_macros::UiModel;
@@ -42,7 +41,6 @@ fn test_single_radio_selection() {
 
     // The element builds successfully - selection state is reflected in the widget
     // Iced enforces single-selection automatically when radios share the same selected value
-    assert!(true);
 }
 
 #[test]
@@ -73,7 +71,6 @@ fn test_radio_selection_with_none() {
     let _element = DampenWidgetBuilder::new(&document, &model, Some(&registry)).build();
 
     // No radio is selected - all should be unselected
-    assert!(true);
 }
 
 #[test]
@@ -108,7 +105,6 @@ fn test_radio_selection_changes() {
     let _element_b = DampenWidgetBuilder::new(&document, &model_b, Some(&registry)).build();
 
     // Both widget trees build successfully with different selections
-    assert!(true);
 }
 
 #[test]
@@ -142,7 +138,6 @@ fn test_multiple_radio_groups() {
     let _element = DampenWidgetBuilder::new(&document, &model, Some(&registry)).build();
 
     // Multiple independent radio groups work correctly
-    assert!(true);
 }
 
 #[test]
@@ -165,7 +160,6 @@ fn test_radio_handler_message_format() {
 
     // The widget builds successfully and will send HandlerMessage::Handler("handleSelect", Some("test_value"))
     // when the user clicks it
-    assert!(true);
 }
 
 #[test]
@@ -189,5 +183,4 @@ fn test_radio_without_handler() {
     let _element = DampenWidgetBuilder::new(&document, &model, None).build();
 
     // Read-only radios display but don't respond to clicks
-    assert!(true);
 }

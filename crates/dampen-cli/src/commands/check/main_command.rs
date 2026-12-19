@@ -948,6 +948,21 @@ fn validate_widget_node(
         });
     }
 
+    // Responsive breakpoint attributes are parsed but applied by
+    // neither backend yet (see docs/FEATURE_MATRIX.md). Reject them
+    // instead of silently ignoring the author's intent.
+    if !node.breakpoint_attributes.is_empty() {
+        errors.push(CheckError::XmlValidationError {
+            file: file_path.to_path_buf(),
+            line: node.span.line,
+            col: node.span.column,
+            message: format!(
+                "Responsive breakpoint attributes on '{widget_name}' are not applied by either \
+                 backend yet; remove them (see docs/FEATURE_MATRIX.md)"
+            ),
+        });
+    }
+
     // Validate event handlers (US2: Handler Registry Validation)
     if let Some(registry) = handler_registry {
         for event_binding in &node.events {

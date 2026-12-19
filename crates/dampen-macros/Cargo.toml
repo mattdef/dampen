@@ -27,6 +27,9 @@ walkdir = "2.5"
 globset = "0.4.18"
 
 [dev-dependencies]
+# Macro expansion emits `::dampen::` paths; the facade must be
+# available when compiling macro tests.
+dampen = { path = "../dampen" }
 dampen-core = { path = "../dampen-core" }
 dampen-dev = { path = "../dampen-dev" }
 trybuild = "1.0"

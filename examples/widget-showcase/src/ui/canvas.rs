@@ -1,8 +1,8 @@
-use dampen_core::AppState;
-use dampen_core::handler::CanvasEvent;
-use dampen_core::handler::HandlerRegistry;
-use dampen_iced::canvas::custom::{CanvasAdapter, CustomProgramContainer};
-use dampen_macros::{UiModel, dampen_ui, inventory_handlers, ui_handler};
+use ::dampen::AppState;
+use ::dampen::canvas::custom::{CanvasAdapter, CustomProgramContainer};
+use ::dampen::handler::CanvasEvent;
+use ::dampen::handler::HandlerRegistry;
+use dampen::{UiModel, dampen_ui, inventory_handlers, ui_handler};
 use iced::widget::canvas::{self, Geometry, Path, Stroke};
 use iced::{Color, Point, Rectangle, Renderer, Theme, Vector, mouse::Cursor};
 use serde::{Deserialize, Serialize};

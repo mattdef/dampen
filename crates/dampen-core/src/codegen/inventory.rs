@@ -209,7 +209,7 @@ mod tests {
     #[test]
     fn test_extract_handler_names() {
         let source = r#"
-            use dampen_macros::{ui_handler, inventory_handlers};
+            use dampen::{ui_handler, inventory_handlers};
 
             #[ui_handler]
             fn increment(model: &mut Model) {
@@ -234,7 +234,7 @@ mod tests {
     #[test]
     fn test_extract_empty_inventory() {
         let source = r#"
-            use dampen_macros::ui_handler;
+            use dampen::ui_handler;
 
             #[ui_handler]
             fn my_handler(model: &mut Model) {}

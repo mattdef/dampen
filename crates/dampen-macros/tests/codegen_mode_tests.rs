@@ -11,7 +11,6 @@
 //! **Note**: The cfg checks use feature flags from the consuming crate, not this test crate.
 
 #![allow(unexpected_cfgs)]
-#![allow(clippy::assertions_on_constants)]
 #![allow(clippy::expect_used)]
 
 #[cfg(all(feature = "codegen", not(feature = "interpreted")))]
@@ -30,26 +29,6 @@ mod codegen_active {
         assert!(
             !cfg!(feature = "interpreted"),
             "Interpreted feature should NOT be enabled"
-        );
-    }
-
-    #[test]
-    fn test_codegen_requires_buildrs() {
-        // In codegen mode, calling document() without build.rs will panic
-        // This is intentional - it guides users to add build.rs
-        // We document this behavior rather than testing the panic
-        assert!(true, "Codegen mode requires build.rs to generate UI code");
-    }
-
-    #[test]
-    fn test_codegen_zero_runtime_overhead() {
-        // When properly configured with build.rs, codegen mode has:
-        // - No runtime XML parsing
-        // - No LazyLock initialization overhead
-        // - Direct widget instantiation
-        assert!(
-            true,
-            "Codegen mode provides zero runtime overhead when configured"
         );
     }
 }
@@ -93,39 +72,8 @@ fn test_feature_flag_priority() {
     // 3. If both=true -> Interpreted mode (safer default)
 
     #[cfg(all(feature = "codegen", not(feature = "interpreted")))]
-    {
-        assert!(true, "Codegen mode active");
-    }
+    {}
 
     #[cfg(any(feature = "interpreted", not(feature = "codegen")))]
-    {
-        assert!(true, "Interpreted mode active");
-    }
-}
-
-#[test]
-fn test_macro_always_generates_module() {
-    // Regardless of mode, the macro always generates a module with:
-    // - DOCUMENT static
-    // - document() function
-    // The implementation differs based on mode
-    assert!(true, "Macro generates consistent API in both modes");
-}
-
-#[test]
-fn test_codegen_mode_error_messages() {
-    // In codegen mode, the placeholder panics provide clear error messages:
-    // - "Codegen mode requires build.rs to generate UI code"
-    // - Includes the file path that needs generation
-    // - Guides users to add build.rs
-    assert!(true, "Error messages guide users to proper codegen setup");
-}
-
-#[test]
-fn test_backwards_compatibility() {
-    // The dual-mode architecture maintains backwards compatibility:
-    // - Default behavior (no features) -> Interpreted mode (existing behavior)
-    // - Explicit codegen feature -> New codegen mode
-    // - Existing code continues to work
-    assert!(true, "Default mode matches original interpreted behavior");
+    {}
 }

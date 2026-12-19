@@ -188,6 +188,8 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 ## Remediation Plan (P0, P1, P2)
 
 > Priority order following the 2026-11-10 audit. **No new feature should be started before P0 is green.** P1 makes the dual-mode promise credible; P2 builds adoption.
+>
+> **Status update (2026-12, personal-tool freeze):** P0 verified green locally (fmt, clippy, workspace tests, codegen examples). P1.9 done (`IcedBackend` removed), P1.11 done (`clippy --all-targets` enforced in CI; all `assert!(true)` placeholder tests removed). P1.4 reversed: the stub `dampen-visual-tests` crate was deleted instead of implemented. Dampen is now **personal-tool first**: no new widgets until the flagship example ships; LSP/`dampen_app`/editor extensions are frozen. See [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md) for the authoritative feature status. Since then: `codegen/view.rs` split by widget family (guard tests green), flagship gained a `data_table` catalog view and manual window-state persistence, and the dual-mode checkpoint was measured (see FEATURE_MATRIX).
 
 ### P0 — Blockers (days)
 
@@ -498,7 +500,7 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 | ----------------------- | ------- | ------- |
 | Boot time (codegen)     | < 100ms | ⏳      |
 | Boot time (interpreted) | < 50ms  | ⏳      |
-| Hot-reload latency      | < 300ms | ⏳ (release benchmark pending) |
+| Hot-reload latency      | < 300ms | ~80ms @ 1000 widgets (measured 2026-12-17, see docs/PERFORMANCE.md) |
 | Memory footprint        | < 50MB  | ⏳      |
 | Binary size (release)   | < 10MB  | ⏳      |
 

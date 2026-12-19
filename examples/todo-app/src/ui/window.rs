@@ -3,8 +3,8 @@
 //! This module contains the data model, handlers, and business logic for a todo
 //! application that supports task creation, editing, completion, and filtering.
 
-use dampen_core::{AppState, BindingValue, HandlerRegistry, ToBindingValue};
-use dampen_macros::{UiModel, dampen_ui, inventory_handlers, ui_handler};
+use ::dampen::{AppState, BindingValue, HandlerRegistry, ToBindingValue};
+use dampen::{UiModel, dampen_ui, inventory_handlers, ui_handler};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use uuid::Uuid;

@@ -2,8 +2,6 @@
 //!
 //! These tests verify that build.rs correctly generates static Rust code
 //! from .dampen files.
-
-#![allow(clippy::assertions_on_constants)]
 use std::fs;
 use std::path::PathBuf;
 
@@ -27,57 +25,6 @@ fn test_build_rs_template_exists() {
         content.contains(".dampen"),
         "Template should reference .dampen files"
     );
-}
-
-#[test]
-fn test_build_rs_finds_dampen_files() {
-    // This test will verify that build.rs can find .dampen files
-    // For now, this is a placeholder
-
-    // TODO: Implement actual build.rs logic and test it
-    assert!(true, "Placeholder - will implement with actual build.rs");
-}
-
-#[test]
-fn test_build_rs_generates_code() {
-    // This test will verify that build.rs generates valid Rust code
-    // For now, this is a placeholder
-
-    // Expected behavior:
-    // 1. Parse .dampen files
-    // 2. Generate ui_generated.rs with Message enum and Application impl
-    // 3. Code should compile successfully
-
-    // TODO: Implement actual code generation and test it
-    assert!(true, "Placeholder - will implement with code generation");
-}
-
-#[test]
-fn test_build_rs_validates_handlers() {
-    // This test will verify that build.rs validates handler references
-    // For now, this is a placeholder
-
-    // Expected behavior:
-    // 1. Detect handler references in XML
-    // 2. Verify all referenced handlers exist
-    // 3. Report helpful error messages for missing handlers
-
-    // TODO: Implement handler validation and test it
-    assert!(true, "Placeholder - will implement with validation");
-}
-
-#[test]
-fn test_build_rs_detects_circular_dependencies() {
-    // This test will verify that build.rs detects circular handler dependencies
-    // For now, this is a placeholder
-
-    // Expected behavior:
-    // 1. Build handler call graph
-    // 2. Detect cycles using DFS
-    // 3. Report helpful error messages showing the cycle
-
-    // TODO: Implement cycle detection and test it
-    assert!(true, "Placeholder - will implement with cycle detection");
 }
 
 #[test]

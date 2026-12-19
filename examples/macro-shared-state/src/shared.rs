@@ -3,7 +3,7 @@
 //! This module defines the SharedState struct that will be automatically
 //! wrapped in SharedContext by the `#[dampen_app]` macro.
 
-use dampen_macros::UiModel;
+use dampen::UiModel;
 
 /// Shared state accessible across all views.
 ///

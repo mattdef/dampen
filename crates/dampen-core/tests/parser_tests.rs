@@ -1,4 +1,3 @@
-#![allow(clippy::assertions_on_constants)]
 use dampen_core::ir::{AttributeValue, EventKind, InterpolatedPart, WidgetKind};
 use dampen_core::parser::parse;
 
@@ -681,8 +680,7 @@ fn test_parse_complex_expressions() {
     // Should parse without error
     match doc.root.attributes.get("value") {
         Some(AttributeValue::Binding(_)) => {
-            // Expression parsed successfully
-            assert!(true);
+            // Expression parsed successfully (binding matched above).
         }
         _ => panic!("Expected binding"),
     }
@@ -872,9 +870,7 @@ fn test_parse_binding_with_logical_ops() {
             if let dampen_core::expr::Expr::BinaryOp(binop) = &expr.expr {
                 assert_eq!(binop.op, dampen_core::expr::BinaryOp::Eq);
             } else {
-                // If it doesn't parse as binary op, that's okay for now
-                // Just verify it's a binding
-                assert!(true);
+                panic!("Expected binary operation for equality expression");
             }
         }
         _ => panic!("Expected binding"),
@@ -944,8 +940,7 @@ fn test_parse_binding_with_nested_method() {
     // Should parse nested method calls
     match doc.root.attributes.get("value") {
         Some(AttributeValue::Binding(_)) => {
-            // Successfully parsed
-            assert!(true);
+            // Successfully parsed (binding matched above).
         }
         _ => panic!("Expected binding"),
     }

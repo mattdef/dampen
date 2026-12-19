@@ -1,8 +1,8 @@
 //! Main window view - displays shared state
 
 use crate::shared::SharedState;
-use dampen_core::{AppState, HandlerRegistry, SharedContext};
-use dampen_macros::{UiModel, dampen_ui};
+use ::dampen::{AppState, HandlerRegistry, SharedContext};
+use dampen::{UiModel, dampen_ui};
 use serde::{Deserialize, Serialize};
 
 #[dampen_ui("window.dampen")]

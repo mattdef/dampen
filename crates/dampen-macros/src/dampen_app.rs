@@ -405,7 +405,7 @@ pub fn generate_app_struct(
     // Add shared field if shared_model is specified
     let shared_field = attrs.shared_model.as_ref().map(|shared_model| {
         quote! {
-            shared: dampen_core::SharedContext<shared::#shared_model>,
+            shared: ::dampen::SharedContext<shared::#shared_model>,
         }
     });
 
@@ -426,11 +426,11 @@ pub fn generate_app_struct(
             // Otherwise use AppState<Model>
             if let Some(ref shared_model) = attrs.shared_model {
                 quote! {
-                    #field_name: dampen_core::AppState<#(#module_parts)::*::Model, shared::#shared_model>
+                    #field_name: ::dampen::AppState<#(#module_parts)::*::Model, shared::#shared_model>
                 }
             } else {
                 quote! {
-                    #field_name: dampen_core::AppState<#(#module_parts)::*::Model>
+                    #field_name: ::dampen::AppState<#(#module_parts)::*::Model>
                 }
             }
         })
@@ -440,7 +440,7 @@ pub fn generate_app_struct(
     let error_overlay_field = if attrs.dismiss_error_variant.is_some() {
         Some(quote! {
             #[cfg(all(debug_assertions, feature = "interpreted"))]
-            error_overlay: dampen_dev::ErrorOverlay,
+            error_overlay: ::dampen::ErrorOverlay,
         })
     } else {
         None
@@ -450,7 +450,7 @@ pub fn generate_app_struct(
     let window_state_field = if attrs.persistence {
         Some(quote! {
             #[cfg(feature = "interpreted")]
-            persisted_window_state: dampen_dev::persistence::WindowState,
+            persisted_window_state: ::dampen::persistence::WindowState,
             #[cfg(not(feature = "interpreted"))]
             persisted_window_state: (),
         })
@@ -528,7 +528,7 @@ pub fn generate_init_method(views: &[ViewInfo], attrs: &MacroAttributes) -> Toke
     // Initialize shared context if shared_model is specified
     let (shared_init, shared_field_init) = if let Some(ref shared_model) = attrs.shared_model {
         let init_code = quote! {
-            let shared = dampen_core::SharedContext::new(shared::#shared_model::default());
+            let shared = ::dampen::SharedContext::new(shared::#shared_model::default());
         };
         let field_init = Some(quote! {
             shared: shared.clone(),
@@ -582,7 +582,7 @@ pub fn generate_init_method(views: &[ViewInfo], attrs: &MacroAttributes) -> Toke
     let error_overlay_init = if attrs.dismiss_error_variant.is_some() {
         Some(quote! {
             #[cfg(all(debug_assertions, feature = "interpreted"))]
-            error_overlay: dampen_dev::ErrorOverlay::new(),
+            error_overlay: ::dampen::ErrorOverlay::new(),
         })
     } else {
         None
@@ -594,7 +594,7 @@ pub fn generate_init_method(views: &[ViewInfo], attrs: &MacroAttributes) -> Toke
         let app_name = attrs.app_name.as_ref().unwrap();
         Some(quote! {
             #[cfg(feature = "interpreted")]
-            persisted_window_state: dampen_dev::persistence::load_or_default(#app_name, 800, 600),
+            persisted_window_state: ::dampen::persistence::load_or_default(#app_name, 800, 600),
             #[cfg(not(feature = "interpreted"))]
             persisted_window_state: (),
         })
@@ -612,12 +612,12 @@ pub fn generate_init_method(views: &[ViewInfo], attrs: &MacroAttributes) -> Toke
             // Load theme context from theme.dampen if present (interpreted mode only)
             #[cfg(feature = "interpreted")]
             let theme_context = {
-                dampen_dev::theme_loader::find_project_root()
-                    .and_then(|root| dampen_dev::theme_loader::load_theme_context(&root).ok().flatten())
+                ::dampen::theme_loader::find_project_root()
+                    .and_then(|root| ::dampen::theme_loader::load_theme_context(&root).ok().flatten())
             };
 
             #[cfg(not(feature = "interpreted"))]
-            let theme_context: Option<dampen_core::ThemeContext> = None;
+            let theme_context: Option<::dampen::ThemeContext> = None;
 
             let mut app = Self {
                 #shared_field_init
@@ -753,7 +753,7 @@ pub fn generate_update_method(views: &[ViewInfo], attrs: &MacroAttributes) -> To
                 quote! {
                     CurrentView::#variant => {
                         // Handle built-in set_theme action
-                        if let dampen_iced::HandlerMessage::Handler(name, value) = &handler_msg {
+                        if let ::dampen::HandlerMessage::Handler(name, value) = &handler_msg {
                             if name == "set_theme" {
                                 if let Some(ref mut ctx) = self.#field_name.theme_context {
                                     if let Some(theme_name) = value {
@@ -775,7 +775,7 @@ pub fn generate_update_method(views: &[ViewInfo], attrs: &MacroAttributes) -> To
                 quote! {
                     CurrentView::#variant => {
                         // Handle built-in set_theme action
-                        if let dampen_iced::HandlerMessage::Handler(name, value) = &handler_msg {
+                        if let ::dampen::HandlerMessage::Handler(name, value) = &handler_msg {
                             if name == "set_theme" {
                                 if let Some(ref mut ctx) = self.#field_name.theme_context {
                                     if let Some(theme_name) = value {
@@ -871,17 +871,17 @@ pub fn generate_update_method(views: &[ViewInfo], attrs: &MacroAttributes) -> To
             #[cfg(debug_assertions)]
             #message_type::#hot_reload_variant(event) => {
                 match event {
-                    dampen_dev::subscription::FileEvent::Success { path, document } => {
+                    ::dampen::subscription::FileEvent::Success { path, document } => {
                         // Match path to corresponding view and update its AppState
                         if let Some(path_str) = path.to_str() {
                             #(#hot_reload_match_arms)*
                         }
                         iced::Task::none()
                     }
-                    dampen_dev::subscription::FileEvent::ParseError { path, error, content: _ } => {
+                    ::dampen::subscription::FileEvent::ParseError { path, error, content: _ } => {
                         #parse_error_handling
                     }
-                    dampen_dev::subscription::FileEvent::WatcherError { path: _, error: _ } => {
+                    ::dampen::subscription::FileEvent::WatcherError { path: _, error: _ } => {
                         // Ignore watcher errors for now (permissions, etc.)
                         iced::Task::none()
                     }
@@ -943,14 +943,14 @@ pub fn generate_update_method(views: &[ViewInfo], attrs: &MacroAttributes) -> To
         if let Some(ref shared_model) = attrs.shared_model {
             quote! {
                 // Helper function to dispatch handlers with shared state and return tasks
-                fn dispatch_handler_with_task_and_shared<M: dampen_core::UiBindable + 'static>(
+                fn dispatch_handler_with_task_and_shared<M: ::dampen::UiBindable + 'static>(
                     model: &mut M,
-                    registry: &dampen_core::HandlerRegistry,
-                    shared: &dampen_core::SharedContext<shared::#shared_model>,
-                    handler_msg: dampen_iced::HandlerMessage,
+                    registry: &::dampen::HandlerRegistry,
+                    shared: &::dampen::SharedContext<shared::#shared_model>,
+                    handler_msg: ::dampen::HandlerMessage,
                 ) -> iced::Task<#message_type> {
                     match handler_msg {
-                        dampen_iced::HandlerMessage::Handler(handler_name, value) => {
+                        ::dampen::HandlerMessage::Handler(handler_name, value) => {
                             let model_any: &mut dyn std::any::Any = model;
                             let shared_any: &dyn std::any::Any = shared;
                             if let Some(boxed_task) = registry.dispatch_with_shared(&handler_name, model_any, shared_any, value) {
@@ -961,7 +961,7 @@ pub fn generate_update_method(views: &[ViewInfo], attrs: &MacroAttributes) -> To
                             }
                             iced::Task::none()
                         }
-                        dampen_iced::HandlerMessage::None => iced::Task::none(),
+                        ::dampen::HandlerMessage::None => iced::Task::none(),
                     }
                 }
             }
@@ -972,13 +972,13 @@ pub fn generate_update_method(views: &[ViewInfo], attrs: &MacroAttributes) -> To
         // Generate version without shared context
         quote! {
             // Helper function to dispatch handlers and return tasks
-            fn dispatch_handler_with_task<M: dampen_core::UiBindable + 'static>(
+            fn dispatch_handler_with_task<M: ::dampen::UiBindable + 'static>(
                 model: &mut M,
-                registry: &dampen_core::HandlerRegistry,
-                handler_msg: dampen_iced::HandlerMessage,
+                registry: &::dampen::HandlerRegistry,
+                handler_msg: ::dampen::HandlerMessage,
             ) -> iced::Task<#message_type> {
                 match handler_msg {
-                    dampen_iced::HandlerMessage::Handler(handler_name, value) => {
+                    ::dampen::HandlerMessage::Handler(handler_name, value) => {
                         let model_any: &mut dyn std::any::Any = model;
                         if let Some(boxed_task) = registry.dispatch_with_command(&handler_name, model_any, value) {
                             // Try to downcast to Task<Message>
@@ -988,7 +988,7 @@ pub fn generate_update_method(views: &[ViewInfo], attrs: &MacroAttributes) -> To
                         }
                         iced::Task::none()
                     }
-                    dampen_iced::HandlerMessage::None => iced::Task::none(),
+                    ::dampen::HandlerMessage::None => iced::Task::none(),
                 }
             }
         }
@@ -1052,7 +1052,7 @@ pub fn generate_update_method(views: &[ViewInfo], attrs: &MacroAttributes) -> To
                          #[cfg(debug_assertions)]
                          println!("DEBUG: Saving window state on close");
                          #[cfg(feature = "interpreted")]
-                         let _ = dampen_dev::persistence::save_window_state(#app_name, &self.persisted_window_state);
+                         let _ = ::dampen::persistence::save_window_state(#app_name, &self.persisted_window_state);
                          iced::window::close(id)
                     }
                     _ => iced::Task::none(),
@@ -1133,7 +1133,7 @@ pub fn generate_view_method(views: &[ViewInfo], attrs: &MacroAttributes) -> Toke
 
             quote! {
                 CurrentView::#variant => {
-                    dampen_iced::DampenWidgetBuilder::from_app_state(&self.#_field_name)
+                    ::dampen::DampenWidgetBuilder::from_app_state(&self.#_field_name)
                         .build()
                         .map(#message_type::#_handler_variant)
                 }
@@ -1190,7 +1190,7 @@ pub fn generate_theme_method(views: &[ViewInfo]) -> TokenStream {
             quote! {
                 CurrentView::#variant => {
                     self.#field_name.theme_context()
-                        .map(|ctx| dampen_iced::theme_adapter::ThemeAdapter::to_iced(ctx.active()))
+                        .map(|ctx| ::dampen::theme_adapter::ThemeAdapter::to_iced(ctx.active()))
                         .unwrap_or(iced::Theme::Light)
                 }
             }
@@ -1242,8 +1242,8 @@ pub fn generate_window_settings_method(attrs: &MacroAttributes) -> Option<TokenS
         ///         .build())
         ///     .run()
         /// ```
-        pub fn window_settings() -> dampen_dev::persistence::WindowSettingsBuilder {
-            dampen_dev::persistence::WindowSettingsBuilder::new(#app_name)
+        pub fn window_settings() -> ::dampen::persistence::WindowSettingsBuilder {
+            ::dampen::persistence::WindowSettingsBuilder::new(#app_name)
         }
     })
 }
@@ -1303,7 +1303,7 @@ pub fn generate_subscription_method(
 
         Some(quote! {
             #[cfg(debug_assertions)]
-            let hot_reload = dampen_dev::subscription::watch_files(
+            let hot_reload = ::dampen::subscription::watch_files(
                 vec![#(#watch_paths),*],
                 100  // 100ms debounce
             ).map(#message_type::#hot_reload_variant);
@@ -1313,13 +1313,13 @@ pub fn generate_subscription_method(
     };
 
     // System theme subscription (works in both debug and release builds)
-    // Uses dampen_iced::watch_system_theme() which wraps iced::system::theme_changes()
+    // Uses ::dampen::watch_system_theme() which wraps iced::system::theme_changes()
     let system_theme_sub = attrs
         .system_theme_variant
         .as_ref()
         .map(|system_theme_variant| {
             quote! {
-                let system_theme = dampen_iced::watch_system_theme()
+                let system_theme = ::dampen::watch_system_theme()
                     .map(#message_type::#system_theme_variant);
             }
         });
@@ -1570,15 +1570,5 @@ pub fn dampen_app_impl(attr: TokenStream, item: TokenStream) -> Result<TokenStre
     })
 }
 
-#[cfg(test)]
-#[allow(clippy::assertions_on_constants)]
-mod tests {
-    #[allow(unused_imports)]
-    use super::*;
-
-    #[test]
-    fn test_macro_attributes_structure() {
-        // Basic structure test
-        assert!(true);
-    }
-}
+// No unit tests here: macro behavior is covered by the integration
+// and snapshot tests in `crates/dampen-macros/tests/`.

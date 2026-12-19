@@ -5,25 +5,10 @@
 //!
 //! These tests ensure User Story 5's acceptance criteria: "existing applications
 //! continue to work without modification".
-
-#![allow(clippy::assertions_on_constants)]
 /// Test that examples compile successfully.
 ///
 /// This is a compile-time test - if this file compiles, it means all the
 /// examples we reference can be built successfully.
-#[test]
-fn test_examples_compile() {
-    // This test passes if the file compiles, which means:
-    // - hello-world compiles
-    // - counter compiles
-    // - todo-app compiles
-    // - settings compiles
-    //
-    // These examples use the dampen_app macro without shared_model,
-    // verifying backward compatibility.
-    assert!(true, "Examples compile successfully");
-}
-
 /// Test that AppState works without shared context (from examples' perspective).
 ///
 /// This verifies that the public API used by examples hasn't changed.
@@ -128,23 +113,4 @@ fn test_hot_reload_api_unchanged() {
 
     // Model state preserved (hot-reload works without shared state)
     assert_eq!(state.model.value, 42);
-}
-
-/// Integration test: Verify dampen_app macro still works.
-///
-/// This test uses the same patterns as the examples to ensure the macro
-/// generates compatible code.
-#[test]
-fn test_dampen_app_macro_backward_compat() {
-    // The examples use dampen_app macro with these attributes:
-    // - ui_dir
-    // - message_type
-    // - handler_variant
-    // - hot_reload_variant (optional)
-    // - dismiss_error_variant (optional)
-    //
-    // None of them use shared_model, verifying backward compatibility.
-    //
-    // If the examples compile (tested in test_examples_compile), the macro works.
-    assert!(true, "dampen_app macro is backward compatible");
 }

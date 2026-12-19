@@ -95,9 +95,9 @@ pub fn process_ui_handler(_attr: TokenStream, item: TokenStream) -> TokenStream 
         // Emit handler metadata for build.rs consumption
         #[doc(hidden)]
         #[allow(non_upper_case_globals)]
-        pub const #metadata_ident: ::dampen_core::codegen::HandlerInfo = ::dampen_core::codegen::HandlerInfo {
+        pub const #metadata_ident: ::dampen::codegen::HandlerInfo = ::dampen::codegen::HandlerInfo {
             name: #handler_name_str,
-            signature_type: ::dampen_core::codegen::HandlerSignatureType::#signature_type,
+            signature_type: ::dampen::codegen::HandlerSignatureType::#signature_type,
             param_types: &[#(#param_types_array),*],
             return_type: #return_type_str,
             source_file: #source_file,
@@ -144,17 +144,4 @@ fn analyze_signature(func: &ItemFn) -> (String, Vec<String>) {
     };
 
     (signature_type, param_types)
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn test_signature_analysis() {
-        // This is a unit test for the signature analysis logic
-        // The actual macro tests are in tests/handler_metadata_tests.rs
-        assert!(
-            true,
-            "Signature analysis logic tested via integration tests"
-        );
-    }
 }

@@ -7,11 +7,11 @@
 
 mod ui;
 
-use dampen_iced::HandlerMessage;
-use dampen_macros::dampen_app;
+use ::dampen::HandlerMessage;
+use dampen::dampen_app;
 
 #[cfg(all(debug_assertions, feature = "interpreted"))]
-use dampen_dev::FileEvent;
+use ::dampen::FileEvent;
 
 /// Application messages
 #[derive(Clone, Debug)]

@@ -1,0 +1,15 @@
+[package]
+name = "flagship-admin"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+description = "Flagship example: manually wired multi-view Dampen app (interpreted mode)"
+
+# Interpreted-only by design (see docs/FEATURE_MATRIX.md): multi-view
+# apps and shared-state handlers are not supported in codegen mode.
+# Depends only on the `dampen` facade crate, like an external user.
+[dependencies]
+dampen = { workspace = true }
+iced = { workspace = true }
+serde = { workspace = true }

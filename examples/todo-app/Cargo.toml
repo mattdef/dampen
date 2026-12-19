@@ -6,10 +6,7 @@ rust-version = "1.90"
 build = "build.rs"
 
 [dependencies]
-dampen-core = { workspace = true }
-dampen-macros = { workspace = true }
-dampen-iced = { workspace = true }
-dampen-dev = { workspace = true }
+dampen = { workspace = true }
 iced = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -18,12 +15,12 @@ uuid = { workspace = true }
 directories = { workspace = true }
 
 [build-dependencies]
-dampen-core = { workspace = true }
+dampen = { workspace = true }
 
 [features]
 default = ["interpreted"]
-codegen = ["dampen-core/codegen"]
-interpreted = ["dampen-core/interpreted"]
+codegen = ["dampen/codegen"]
+interpreted = ["dampen/interpreted"]
 
 [[bin]]
 name = "todo-app"

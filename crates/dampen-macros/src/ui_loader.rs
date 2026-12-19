@@ -124,7 +124,7 @@ pub fn process_dampen_ui(attr: TokenStream, item: TokenStream) -> TokenStream {
             // build.rs should generate a file with document() function and DOCUMENT static
             // This is a placeholder to satisfy the module structure
 
-            use dampen_core::DampenDocument;
+            use ::dampen::DampenDocument;
             use std::sync::LazyLock;
 
             // Note: In codegen mode, build.rs must generate code that provides:
@@ -147,19 +147,19 @@ pub fn process_dampen_ui(attr: TokenStream, item: TokenStream) -> TokenStream {
         // Interpreted mode: Runtime loading with hot-reload support
         #[cfg(any(feature = "interpreted", not(feature = "codegen")))]
         #vis mod #module_ident {
-            use dampen_core::parse;
+            use ::dampen::parse;
             use std::sync::LazyLock;
 
-            fn __load_document() -> dampen_core::DampenDocument {
+            fn __load_document() -> ::dampen::DampenDocument {
                 let xml = include_str!(#file_path);
                 #[allow(clippy::expect_used)]
                 parse(xml).expect("Failed to parse Dampen UI file")
             }
 
-            pub static DOCUMENT: LazyLock<dampen_core::DampenDocument> =
+            pub static DOCUMENT: LazyLock<::dampen::DampenDocument> =
                 LazyLock::new(__load_document);
 
-            pub fn document() -> dampen_core::DampenDocument {
+            pub fn document() -> ::dampen::DampenDocument {
                 (*DOCUMENT).clone()
             }
         }

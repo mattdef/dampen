@@ -4,7 +4,7 @@
 //! for UI rendering and handler execution.
 
 #[cfg(test)]
-mod mode_parity_tests {
+mod parity {
     use dampen_core::parse;
 
     /// Test that the same XML produces identical parse results in both modes

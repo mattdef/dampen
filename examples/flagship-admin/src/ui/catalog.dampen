@@ -1,0 +1,22 @@
+<dampen version="1.1" encoding="utf-8">
+    <container width="fill" height="fill" padding="24">
+        <column spacing="16" width="fill">
+            <row spacing="12">
+                <button label="Back" on_click="goto_dashboard" />
+                <text value="Catalog" size="28" weight="bold" />
+            </row>
+            <text value="Signed in as {shared.username}" />
+            <text value="{status_text}" />
+            <data_table data="{products}" height="320">
+                <data_column header="ID" field="id" width="60" />
+                <data_column header="Name" field="name" width="fill" />
+                <data_column header="Price" field="price" width="120" />
+                <data_column header="Action" width="140">
+                    <template>
+                        <button label="Select" on_click="select_product:{item.id}" />
+                    </template>
+                </data_column>
+            </data_table>
+        </column>
+    </container>
+</dampen>

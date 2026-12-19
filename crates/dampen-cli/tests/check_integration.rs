@@ -784,3 +784,38 @@ fn test_complete_validation_pipeline_with_errors() {
             || err_msg.contains("label")
     );
 }
+
+#[test]
+fn test_responsive_breakpoint_attributes_are_rejected() {
+    use dampen_cli::commands::check::{CheckArgs, execute};
+
+    let temp_dir = TempDir::new().expect("Failed to create temp dir");
+    let ui_dir = temp_dir.path().join("ui");
+    fs::create_dir(&ui_dir).expect("Failed to create ui dir");
+
+    // Responsive attributes parse into breakpoint_attributes but no
+    // backend applies them yet: `check` must say so, not stay silent.
+    let content = r#"
+<column spacing="10" mobile-spacing="5">
+    <text value="Hello" />
+</column>"#;
+    fs::write(ui_dir.join("window.dampen"), content).expect("Failed to write test file");
+
+    let args = CheckArgs {
+        input: Some(ui_dir.to_string_lossy().to_string()),
+        verbose: false,
+        handlers: None,
+        model: None,
+        custom_widgets: None,
+        strict: false,
+        show_widget_versions: false,
+    };
+
+    let result = execute(&args);
+    assert!(result.is_err(), "responsive attributes must be rejected");
+    let err_msg = format!("{}", result.unwrap_err());
+    assert!(
+        err_msg.contains("Responsive breakpoint attributes"),
+        "unexpected error: {err_msg}"
+    );
+}

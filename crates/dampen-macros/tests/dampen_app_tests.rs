@@ -1,8 +1,6 @@
 //! Contract tests for #[dampen_app] macro - User Story 1: View Discovery
 //!
 //! Following TDD: These tests MUST fail initially, then pass after implementation.
-
-#![allow(clippy::assertions_on_constants)]
 use std::path::PathBuf;
 
 // Access the macro impl directly for testing
@@ -75,24 +73,6 @@ mod us1_discovery_tests {
     }
 
     // T016: Test ViewInfo struct creation
-    #[test]
-    fn test_view_info_creation() {
-        // This test validates ViewInfo field mapping logic:
-        // Example 1: src/ui/home.dampen
-        // - view_name: "home"
-        // - variant_name: "Home"
-        // - field_name: "home_state"
-        // - module_path: "ui::home"
-
-        // Example 2: src/ui/widgets/button.dampen
-        // - view_name: "button"
-        // - variant_name: "Button"
-        // - field_name: "button_state"
-        // - module_path: "ui::widgets::button"
-
-        // For now, just document the expected behavior
-        assert!(true, "ViewInfo field logic documented");
-    }
 }
 
 // ==============================================================================
@@ -111,8 +91,6 @@ mod us1_codegen_tests {
         // Then: Output matches snapshot with:
         // - Enum definition: pub enum CurrentView { ... }
         // - Variants: Home, Settings, About
-
-        assert!(true, "Snapshot test documented");
     }
 
     // T021: Test generate_app_struct
@@ -125,8 +103,6 @@ mod us1_codegen_tests {
         // - Struct definition: pub struct App { ... }
         // - Fields: home_state: AppState<ui::home::Model>, ...
         // - current_view: CurrentView field
-
-        assert!(true, "Snapshot test documented");
     }
 
     // T022: Test generate_init_method
@@ -139,8 +115,6 @@ mod us1_codegen_tests {
         // - Method signature: pub fn init() -> Self { ... }
         // - Calls to ui::*::document() for loading
         // - AppState::with_handlers() construction
-
-        assert!(true, "Snapshot test documented");
     }
 }
 
@@ -152,57 +126,9 @@ mod us1_codegen_tests {
 mod us2_view_switching_tests {
 
     // T030: Test generate_switch_to_methods
-    #[test]
-    #[ignore = "Snapshot test"]
-    fn test_generate_switch_to_methods() {
-        // Given: A set of discovered ViewInfo structs
-        // When: generate_switch_to_methods() is called
-        // Then: Output matches snapshot with:
-        // - Method: pub fn switch_to_home(&mut self)
-        // - Method: pub fn switch_to_settings(&mut self)
-        // - Each method sets self.current_view to appropriate variant
-
-        assert!(true, "Snapshot test documented");
-    }
-
     // T031: Test generate_update_method
-    #[test]
-    #[ignore = "Snapshot test"]
-    fn test_generate_update_method() {
-        // Given: A set of discovered ViewInfo structs
-        // When: generate_update_method() is called
-        // Then: Output matches snapshot with:
-        // - Method signature: pub fn update(&mut self, message: Message) -> iced::Task<Message>
-        // - Match on Message::Handler variant
-        // - Dispatch to correct AppState based on current_view
-
-        assert!(true, "Snapshot test documented");
-    }
-
     // T032: Test generate_view_method
-    #[test]
-    #[ignore = "Snapshot test"]
-    fn test_generate_view_method() {
-        // Given: A set of discovered ViewInfo structs
-        // When: generate_view_method() is called
-        // Then: Output matches snapshot with:
-        // - Method signature: pub fn view(&self) -> iced::Element<'_, Message>
-        // - Match on current_view to select AppState
-        // - Call build_ui() with correct AppState (TODO: pending dampen_iced)
-
-        assert!(true, "Snapshot test documented");
-    }
-
     // T033: Test switch_to_* methods call switching logic
-    #[test]
-    fn test_view_switching_logic() {
-        // Given: Generated App struct
-        // When: switch_to_home() is called
-        // Then: current_view field changes to CurrentView::Home
-        // And: subsequent view() calls render home view
-
-        assert!(true, "View switching logic documented");
-    }
 }
 
 // ==============================================================================
@@ -213,71 +139,11 @@ mod us2_view_switching_tests {
 mod error_cases {
 
     // E1: Directory not found
-    #[test]
-    fn test_error_directory_not_found() {
-        // Given: ui_dir points to non-existent directory
-        // When: Macro expands
-        // Then: Compile error with helpful message
-        // Error: "UI directory not found: 'src/nonexistent'"
-        assert!(
-            true,
-            "Documented: directory check implemented in dampen_app.rs:323"
-        );
-    }
-
     // E2: No .dampen files found
-    #[test]
-    fn test_error_no_dampen_files() {
-        // Given: Directory exists but contains no .dampen files
-        // When: discover_dampen_files() is called
-        // Then: Returns error
-        // Error: "No .dampen files found in 'src/ui'"
-        assert!(
-            true,
-            "Documented: empty directory check should fail at compile time"
-        );
-    }
-
     // E3: Missing .rs file
-    #[test]
-    fn test_error_missing_rs_file() {
-        // VR-003 validation catches this during discovery
-        // Error: "No matching Rust module found for '/path/to/file.dampen'"
-        assert!(
-            true,
-            "Documented: .dampen without .rs should fail at compile time"
-        );
-    }
-
     // E4: View naming conflict
-    #[test]
-    fn test_error_view_naming_conflict() {
-        // VR-002 validation catches duplicate variant names
-        // Error: "View naming conflict: 'Input' variant found in multiple locations"
-        assert!(
-            true,
-            "Documented: duplicate variant names should fail at compile time"
-        );
-    }
-
     // E5: Invalid view name
-    #[test]
-    fn test_error_invalid_view_name() {
-        // VR-001 validation catches invalid Rust identifiers
-        // Error: "Invalid view name '123-invalid'"
-        assert!(
-            true,
-            "Documented: invalid identifier should fail at compile time"
-        );
-    }
-
     // E7: No views discovered
-    #[test]
-    fn test_error_no_views_found() {
-        // Current implementation returns error if no .dampen files found
-        // Error: "No .dampen files found in 'src/ui'"
-        assert!(true, "Documented: empty ui_dir should fail at compile time");
-    }
 }
 
 // ==============================================================================

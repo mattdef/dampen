@@ -10,15 +10,9 @@ use dampen_core::parser;
 use dampen_core::state::AppState;
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 struct CounterModel {
     count: i32,
-}
-
-impl Default for CounterModel {
-    fn default() -> Self {
-        Self { count: 0 }
-    }
 }
 
 impl UiBindable for CounterModel {

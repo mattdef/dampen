@@ -93,9 +93,9 @@ fn generate_button_status_mapping(status_ident: &syn::Ident) -> TokenStream {
             use iced::widget::button::Status;
             match #status_ident {
                 Status::Active => None,
-                Status::Hovered => Some(dampen_core::ir::WidgetState::Hover),
-                Status::Pressed => Some(dampen_core::ir::WidgetState::Active),
-                Status::Disabled => Some(dampen_core::ir::WidgetState::Disabled),
+                Status::Hovered => Some(::dampen::ir::WidgetState::Hover),
+                Status::Pressed => Some(::dampen::ir::WidgetState::Active),
+                Status::Disabled => Some(::dampen::ir::WidgetState::Disabled),
             }
         }
     }
@@ -114,9 +114,9 @@ fn generate_text_input_status_mapping(status_ident: &syn::Ident) -> TokenStream 
             use iced::widget::text_input::Status;
             match #status_ident {
                 Status::Active => None,
-                Status::Hovered => Some(dampen_core::ir::WidgetState::Hover),
-                Status::Focused { .. } => Some(dampen_core::ir::WidgetState::Focus),
-                Status::Disabled => Some(dampen_core::ir::WidgetState::Disabled),
+                Status::Hovered => Some(::dampen::ir::WidgetState::Hover),
+                Status::Focused { .. } => Some(::dampen::ir::WidgetState::Focus),
+                Status::Disabled => Some(::dampen::ir::WidgetState::Disabled),
             }
         }
     }
@@ -136,8 +136,8 @@ fn generate_checkbox_status_mapping(status_ident: &syn::Ident) -> TokenStream {
             use iced::widget::checkbox::Status;
             match #status_ident {
                 Status::Active { .. } => None,
-                Status::Hovered { .. } => Some(dampen_core::ir::WidgetState::Hover),
-                Status::Disabled { .. } => Some(dampen_core::ir::WidgetState::Disabled),
+                Status::Hovered { .. } => Some(::dampen::ir::WidgetState::Hover),
+                Status::Disabled { .. } => Some(::dampen::ir::WidgetState::Disabled),
             }
         }
     }
@@ -157,7 +157,7 @@ fn generate_radio_status_mapping(status_ident: &syn::Ident) -> TokenStream {
             use iced::widget::radio::Status;
             match #status_ident {
                 Status::Active { .. } => None,
-                Status::Hovered { .. } => Some(dampen_core::ir::WidgetState::Hover),
+                Status::Hovered { .. } => Some(::dampen::ir::WidgetState::Hover),
             }
         }
     }
@@ -177,8 +177,8 @@ fn generate_toggler_status_mapping(status_ident: &syn::Ident) -> TokenStream {
             use iced::widget::toggler::Status;
             match #status_ident {
                 Status::Active { .. } => None,
-                Status::Hovered { .. } => Some(dampen_core::ir::WidgetState::Hover),
-                Status::Disabled { .. } => Some(dampen_core::ir::WidgetState::Disabled),
+                Status::Hovered { .. } => Some(::dampen::ir::WidgetState::Hover),
+                Status::Disabled { .. } => Some(::dampen::ir::WidgetState::Disabled),
             }
         }
     }
@@ -199,8 +199,8 @@ fn generate_slider_status_mapping(status_ident: &syn::Ident) -> TokenStream {
             use iced::widget::slider::Status;
             match #status_ident {
                 Status::Active => None,
-                Status::Hovered => Some(dampen_core::ir::WidgetState::Hover),
-                Status::Dragged => Some(dampen_core::ir::WidgetState::Active),
+                Status::Hovered => Some(::dampen::ir::WidgetState::Hover),
+                Status::Dragged => Some(::dampen::ir::WidgetState::Active),
             }
         }
     }
@@ -218,8 +218,8 @@ fn generate_picklist_status_mapping(status_ident: &syn::Ident) -> TokenStream {
             use iced::widget::pick_list::Status;
             match #status_ident {
                 Status::Active => None,
-                Status::Hovered => Some(dampen_core::ir::WidgetState::Hover),
-                Status::Opened { .. } => Some(dampen_core::ir::WidgetState::Focus),
+                Status::Hovered => Some(::dampen::ir::WidgetState::Hover),
+                Status::Opened { .. } => Some(::dampen::ir::WidgetState::Focus),
             }
         }
     }

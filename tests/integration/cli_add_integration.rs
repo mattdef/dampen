@@ -4,15 +4,7 @@
 //! - Generated code compilation
 //! - XML validation with `dampen check`
 //! - Integration with Dampen project structure
-
-#![allow(clippy::assertions_on_constants)]
-#[cfg(test)]
-mod cli_add_integration_tests {
-    // Integration tests will be implemented in Phase 8 following TDD approach
-
-    #[test]
-    fn test_placeholder() {
-        // Placeholder test to ensure module compiles
-        assert!(true);
-    }
-}
+//!
+//! No tests yet: the placeholder test that lived here was removed
+//! (it asserted `true` and verified nothing). Add real end-to-end
+//! tests when scaffolding behavior changes.

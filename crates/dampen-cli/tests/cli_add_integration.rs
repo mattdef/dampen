@@ -2,6 +2,8 @@
 //!
 //! These tests verify that generated code actually compiles and integrates correctly.
 
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
 use assert_cmd::Command;
 use serial_test::serial;
 use std::fs;
@@ -92,8 +94,7 @@ fn test_generated_model_has_ui_model_derive() {
         "Should define Model struct"
     );
     assert!(
-        rs_content
-            .contains("use dampen_macros::{UiModel, dampen_ui, ui_handler, inventory_handlers}"),
+        rs_content.contains("use dampen::{UiModel, dampen_ui, ui_handler, inventory_handlers}"),
         "Should import UiModel and handler macros"
     );
 }

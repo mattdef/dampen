@@ -35,21 +35,15 @@ fn create_registry() -> HandlerRegistry {
 #[test]
 fn test_icon_resolution_all_supported_icons() {
     // Test all 10 supported icons
-    let icons = vec![
-        ("home", '\u{F015}'),
-        ("settings", '\u{F013}'),
-        ("user", '\u{F007}'),
-        ("search", '\u{F002}'),
-        ("add", '\u{F067}'),
-        ("delete", '\u{F1F8}'),
-        ("edit", '\u{F044}'),
-        ("save", '\u{F0C7}'),
-        ("close", '\u{F00D}'),
-        ("back", '\u{F060}'),
-        ("forward", '\u{F061}'),
+    // Icon names only: the resolved glyph cannot be observed through
+    // Iced's opaque `Element`, so the expected codepoints are not
+    // asserted here (see FEATURE_MATRIX.md).
+    let icons = [
+        "home", "settings", "user", "search", "add", "delete", "edit", "save", "close", "back",
+        "forward",
     ];
 
-    for (icon_name, expected_unicode) in icons {
+    for icon_name in icons {
         let xml = format!(
             r#"<dampen version="1.1">
                 <tab_bar selected="0" on_select="on_tab_selected">

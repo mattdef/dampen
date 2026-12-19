@@ -106,8 +106,8 @@ pub use handler::{HandlerEntry, HandlerRegistry, HandlerSignature};
 /// This module contains all types representing the parsed structure of
 /// a Dampen UI document, suitable for rendering or code generation.
 pub use ir::{
-    AttributeValue, DampenDocument, EventBinding, EventKind, InterpolatedPart, SchemaVersion, Span,
-    WidgetKind, WidgetNode,
+    ALL_WIDGET_KINDS, AttributeValue, DampenDocument, EventBinding, EventKind, InterpolatedPart,
+    SchemaVersion, Span, WidgetKind, WidgetNode,
 };
 
 /// XML parsing and error types.

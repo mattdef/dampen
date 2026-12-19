@@ -506,14 +506,14 @@ pub fn generate_application_full(
                 /// User's model
                 pub inner: #model_ident,
                 /// Persisted window state for saving on close
-                persisted_window_state: dampen_dev::persistence::WindowState,
+                persisted_window_state: ::dampen::persistence::WindowState,
             }
         };
 
         // Generate new_model that initializes the wrapper
         let new_model = quote! {
             pub fn new_model() -> (AppModel, Task<#message_ident>) {
-                let persisted_state = dampen_dev::persistence::load_or_default(#app_name, 800, 600);
+                let persisted_state = ::dampen::persistence::load_or_default(#app_name, 800, 600);
                 (
                     AppModel {
                         inner: #model_ident::default(),
@@ -556,7 +556,7 @@ pub fn generate_application_full(
                                 Task::none()
                             }
                             iced::window::Event::CloseRequested => {
-                                let _ = dampen_dev::persistence::save_window_state(
+                                let _ = ::dampen::persistence::save_window_state(
                                     #app_name,
                                     &model.persisted_window_state,
                                 );
@@ -590,7 +590,7 @@ pub fn generate_application_full(
                         .map(|(id, e)| #message_ident::Window(id, e));
 
                     if app_follows_system() {
-                        let system_theme = dampen_iced::watch_system_theme()
+                        let system_theme = ::dampen::watch_system_theme()
                             .map(#message_ident::#variant_name);
                         iced::Subscription::batch(vec![window_events, system_theme])
                     } else {
@@ -624,8 +624,8 @@ pub fn generate_application_full(
             ///         .build())
             ///     .run()
             /// ```
-            pub fn window_settings() -> dampen_dev::persistence::WindowSettingsBuilder {
-                dampen_dev::persistence::WindowSettingsBuilder::new(#app_name)
+            pub fn window_settings() -> ::dampen::persistence::WindowSettingsBuilder {
+                ::dampen::persistence::WindowSettingsBuilder::new(#app_name)
             }
         };
 

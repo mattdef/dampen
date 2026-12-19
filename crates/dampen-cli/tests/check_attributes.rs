@@ -54,7 +54,7 @@ fn test_detect_multiple_unknown_attributes() {
     let schema = WidgetAttributeSchema::for_widget(&WidgetKind::Button);
     let all_valid = schema.all_valid();
 
-    let test_attrs = vec!["on_click", "on_clik", "label", "labell", "unknown"];
+    let test_attrs = ["on_click", "on_clik", "label", "labell", "unknown"];
     let mut unknown_attrs = Vec::new();
 
     for attr in test_attrs {
@@ -126,7 +126,7 @@ fn test_text_missing_required_value_attribute() {
     assert!(schema.required.contains("value"));
 
     // Test that an attribute set without 'value' is missing required
-    let test_attrs = vec!["size", "color", "width"];
+    let test_attrs = ["size", "color", "width"];
     let missing_required: Vec<_> = schema
         .required
         .iter()
@@ -142,7 +142,7 @@ fn test_text_with_all_required_attributes() {
     let schema = WidgetAttributeSchema::for_widget(&WidgetKind::Text);
 
     // Test that an attribute set with 'value' has all required
-    let test_attrs = vec!["value", "size", "color"];
+    let test_attrs = ["value", "size", "color"];
     let missing_required: Vec<_> = schema
         .required
         .iter()
@@ -162,7 +162,7 @@ fn test_radio_missing_required_label_attribute() {
     assert!(schema.required.contains("value"));
 
     // Test that an attribute set without 'label' is missing required
-    let test_attrs = vec!["value", "selected", "on_select"];
+    let test_attrs = ["value", "selected", "on_select"];
     let missing_required: Vec<_> = schema
         .required
         .iter()
@@ -178,7 +178,7 @@ fn test_radio_missing_required_value_attribute() {
     let schema = WidgetAttributeSchema::for_widget(&WidgetKind::Radio);
 
     // Test that an attribute set without 'value' is missing required
-    let test_attrs = vec!["label", "selected", "on_select"];
+    let test_attrs = ["label", "selected", "on_select"];
     let missing_required: Vec<_> = schema
         .required
         .iter()
@@ -194,7 +194,7 @@ fn test_radio_missing_both_required_attributes() {
     let schema = WidgetAttributeSchema::for_widget(&WidgetKind::Radio);
 
     // Test that an attribute set without both 'label' and 'value' is missing both
-    let test_attrs = vec!["selected", "on_select", "disabled"];
+    let test_attrs = ["selected", "on_select", "disabled"];
     let missing_required: Vec<_> = schema
         .required
         .iter()
@@ -209,7 +209,7 @@ fn test_radio_with_all_required_attributes() {
     let schema = WidgetAttributeSchema::for_widget(&WidgetKind::Radio);
 
     // Test that an attribute set with both 'label' and 'value' has all required
-    let test_attrs = vec!["label", "value", "selected"];
+    let test_attrs = ["label", "value", "selected"];
     let missing_required: Vec<_> = schema
         .required
         .iter()
@@ -228,7 +228,7 @@ fn test_image_missing_required_src_attribute() {
     assert!(schema.required.contains("src"));
 
     // Test that an attribute set without 'src' is missing required
-    let test_attrs = vec!["width", "height", "fit"];
+    let test_attrs = ["width", "height", "fit"];
     let missing_required: Vec<_> = schema
         .required
         .iter()
@@ -244,7 +244,7 @@ fn test_image_with_all_required_attributes() {
     let schema = WidgetAttributeSchema::for_widget(&WidgetKind::Image);
 
     // Test that an attribute set with 'src' has all required
-    let test_attrs = vec!["src", "width", "height"];
+    let test_attrs = ["src", "width", "height"];
     let missing_required: Vec<_> = schema
         .required
         .iter()

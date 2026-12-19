@@ -94,7 +94,7 @@ pub fn generate_subscription_function(config: &SubscriptionConfig) -> TokenStrea
             /// when `follow_system` is enabled in the theme configuration.
             pub fn subscription_model() -> iced::Subscription<#message_ident> {
                 if app_follows_system() {
-                    dampen_iced::watch_system_theme()
+                    ::dampen::watch_system_theme()
                         .map(#message_ident::#variant_ident)
                 } else {
                     iced::Subscription::none()

@@ -3,8 +3,8 @@
 // This file auto-loads the corresponding image.dampen XML file.
 
 use crate::{CurrentView, Message};
-use dampen_core::{AppState, HandlerRegistry};
-use dampen_macros::{UiModel, dampen_ui};
+use ::dampen::{AppState, HandlerRegistry};
+use dampen::{UiModel, dampen_ui};
 use serde::{Deserialize, Serialize};
 
 #[derive(Default, UiModel, Serialize, Deserialize, Clone, Debug)]

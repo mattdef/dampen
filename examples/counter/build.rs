@@ -28,9 +28,9 @@ fn main() {
 
 #[cfg(feature = "codegen")]
 fn generate_ui_code() {
-    use dampen_core::codegen::{generate_application_with_theme_and_subscriptions, inventory};
-    use dampen_core::parser;
-    use dampen_core::parser::theme_parser::parse_theme_document;
+    use ::dampen::codegen::{generate_application_with_theme_and_subscriptions, inventory};
+    use ::dampen::parser;
+    use ::dampen::parser::theme_parser::parse_theme_document;
 
     // Get output directory for generated code
     let out_dir = env::var("OUT_DIR").expect("OUT_DIR not set");

@@ -1,5 +1,7 @@
 //! Integration tests for the `dampen new` command
 
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
 use assert_cmd::Command;
 use predicates::prelude::*;
 use std::fs;
@@ -93,9 +95,12 @@ fn test_new_substitutes_project_name_in_cargo_toml() {
     let cargo_toml = fs::read_to_string(cargo_toml_path).unwrap();
 
     assert!(cargo_toml.contains(&format!("name = \"{}\"", project_name)));
-    assert!(cargo_toml.contains("dampen-core"));
-    assert!(cargo_toml.contains("dampen-macros"));
-    assert!(cargo_toml.contains("dampen-iced"));
+    // New projects depend on the `dampen` facade crate only, via git
+    // until the facade is published to crates.io (docs/RELEASING.md).
+    assert!(cargo_toml.contains("dampen = { git = \"https://github.com/mattdef/dampen\""));
+    assert!(!cargo_toml.contains("dampen-core"));
+    assert!(!cargo_toml.contains("dampen-macros"));
+    assert!(!cargo_toml.contains("dampen-iced"));
     assert!(cargo_toml.contains("serde_json"));
     assert!(
         cargo_toml.contains("build = \"build.rs\""),
@@ -226,7 +231,7 @@ fn test_new_rejects_reserved_names() {
 fn test_new_accepts_valid_names() {
     let temp = TempDir::new().unwrap();
 
-    let valid_names = vec![
+    let valid_names = [
         "my-app", "my_app", "MyApp", "app123", "_private", "a", "a-b-c",
     ];
 

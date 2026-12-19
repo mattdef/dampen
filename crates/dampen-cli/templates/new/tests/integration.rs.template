@@ -1,6 +1,6 @@
 //! Integration tests for {{PROJECT_NAME}}
 
-use dampen_core::parse;
+use ::dampen::parse;
 
 #[test]
 fn test_ui_compilation() {

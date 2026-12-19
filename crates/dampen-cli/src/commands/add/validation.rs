@@ -159,19 +159,14 @@ impl ProjectInfo {
         }
     }
 
-    /// Check if parsed Cargo.toml has dampen-core dependency
+    /// Check if parsed Cargo.toml has a Dampen dependency
+    /// (the `dampen` facade crate, or legacy `dampen-core`).
     fn has_dampen_core(parsed: &toml::Value) -> bool {
-        let in_deps = parsed
-            .get("dependencies")
-            .and_then(|d| d.get("dampen-core"))
-            .is_some();
-
-        let in_dev_deps = parsed
-            .get("dev-dependencies")
-            .and_then(|d| d.get("dampen-core"))
-            .is_some();
-
-        in_deps || in_dev_deps
+        let has = |section: &str, key: &str| parsed.get(section).and_then(|d| d.get(key)).is_some();
+        has("dependencies", "dampen")
+            || has("dependencies", "dampen-core")
+            || has("dev-dependencies", "dampen")
+            || has("dev-dependencies", "dampen-core")
     }
 }
 

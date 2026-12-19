@@ -179,8 +179,8 @@ The `#[dampen_app]` macro makes multi-view apps easy! Just create new files:
 
 1. **Create `src/ui/settings.rs`:**
 ```rust
-use dampen_core::{AppState, HandlerRegistry};
-use dampen_macros::{UiModel, dampen_ui};
+use ::dampen::{AppState, HandlerRegistry};
+use dampen::{UiModel, dampen_ui};
 use serde::{Deserialize, Serialize};
 
 #[dampen_ui("settings.dampen")]

@@ -2,13 +2,13 @@
 //
 // This file is automatically compiled and loads the corresponding {{WINDOW_NAME}}.dampen XML file.
 
-use dampen_core::{AppState, HandlerRegistry};
-use dampen_macros::{UiModel, dampen_ui, ui_handler, inventory_handlers};
+use ::dampen::{AppState, HandlerRegistry};
+use dampen::{UiModel, dampen_ui, ui_handler, inventory_handlers};
 use serde::{Deserialize, Serialize};
 
 // Uncomment if using shared state:
 // use crate::shared::SharedState;
-// use dampen_core::SharedContext;
+// use ::dampen::SharedContext;
 
 /// Auto-load the {{WINDOW_NAME}}.dampen XML file.
 /// Path is relative to this file.

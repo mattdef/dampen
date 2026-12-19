@@ -4,6 +4,9 @@
 //! - SC-009: < 1ms per widget resolution time
 //! - No measurable performance regression vs non-state styling
 
+// This bench binary's whole output is its report.
+#![allow(clippy::print_stdout)]
+
 use dampen_core::ir::style::{
     Background, Border, BorderRadius, BorderStyle, Color, StyleProperties,
 };
@@ -77,9 +80,7 @@ fn benchmark_state_resolution(iterations: usize, warmup_iterations: usize) -> st
     for _ in 0..iterations {
         let _ = resolve_state_style(&class, WidgetState::Hover);
     }
-    let duration = start.elapsed();
-
-    duration
+    start.elapsed()
 }
 
 fn main() {
@@ -136,7 +137,7 @@ fn main() {
     for state in states {
         let start = Instant::now();
         for _ in 0..1000 {
-            let _ = resolve_state_style(&class, state.clone());
+            let _ = resolve_state_style(&class, state);
         }
         let duration = start.elapsed();
         let avg = duration / 1000;

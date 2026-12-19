@@ -1,6 +1,5 @@
 //! Integration tests for radio button disabled state
 
-#![allow(clippy::assertions_on_constants)]
 use dampen_core::{handler::HandlerRegistry, parse};
 use dampen_iced::DampenWidgetBuilder;
 use dampen_macros::UiModel;
@@ -39,7 +38,6 @@ fn test_radio_with_static_disabled() {
     let _element = DampenWidgetBuilder::new(&document, &model, Some(&registry)).build();
 
     // First radio should be disabled (doesn't respond to clicks)
-    assert!(true);
 }
 
 #[test]
@@ -68,7 +66,6 @@ fn test_radio_with_disabled_binding() {
     let _element = DampenWidgetBuilder::new(&document, &model, Some(&registry)).build();
 
     // Premium radio should be disabled based on binding
-    assert!(true);
 }
 
 #[test]
@@ -97,7 +94,6 @@ fn test_radio_with_inverted_disabled_binding() {
     let _element = DampenWidgetBuilder::new(&document, &model, Some(&registry)).build();
 
     // Premium radio should be disabled because !is_premium = true
-    assert!(true);
 }
 
 #[test]
@@ -131,7 +127,6 @@ fn test_radio_disabled_changes_with_model() {
     let _element2 = DampenWidgetBuilder::new(&document, &model2, Some(&registry)).build();
 
     // Both builds succeed with different disabled states
-    assert!(true);
 }
 
 #[test]
@@ -159,7 +154,6 @@ fn test_radio_without_disabled_attribute() {
     let _element = DampenWidgetBuilder::new(&document, &model, Some(&registry)).build();
 
     // Both radios should be enabled (default behavior)
-    assert!(true);
 }
 
 #[test]
@@ -186,7 +180,6 @@ fn test_radio_disabled_false() {
     let _element = DampenWidgetBuilder::new(&document, &model, Some(&registry)).build();
 
     // Radio should be enabled (disabled="false")
-    assert!(true);
 }
 
 #[test]
@@ -216,7 +209,6 @@ fn test_radio_mixed_disabled_states() {
     let _element = DampenWidgetBuilder::new(&document, &model, Some(&registry)).build();
 
     // Mixed states: A enabled, B disabled, C enabled, D enabled
-    assert!(true);
 }
 
 #[test]
@@ -242,7 +234,6 @@ fn test_radio_disabled_without_handler() {
     let _element = DampenWidgetBuilder::new(&document, &model, Some(&registry)).build();
 
     // Radio builds successfully even disabled without handler
-    assert!(true);
 }
 
 #[test]
@@ -271,7 +262,6 @@ fn test_radio_disabled_with_selection() {
     let _element = DampenWidgetBuilder::new(&document, &model, Some(&registry)).build();
 
     // First radio should be selected AND disabled (visual only, can't change)
-    assert!(true);
 }
 
 #[test]
@@ -299,5 +289,4 @@ fn test_radio_disabled_numeric_values() {
     let _element = DampenWidgetBuilder::new(&document, &model, Some(&registry)).build();
 
     // First radio disabled (1 = true), second enabled (0 = false)
-    assert!(true);
 }

@@ -3,8 +3,8 @@
 // This file auto-loads the corresponding data_table.dampen XML file.
 
 use crate::{CurrentView, Message};
-use dampen_core::{AppState, BindingValue, HandlerRegistry, ToBindingValue};
-use dampen_macros::{UiModel, dampen_ui};
+use ::dampen::{AppState, BindingValue, HandlerRegistry, ToBindingValue};
+use dampen::{UiModel, dampen_ui};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 

@@ -17,9 +17,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Integrated syntax validation in `dampen check` CLI command
   - High-performance implementation for both interpreted and codegen modes
 
-### Deprecated
+### Added
 
-- **IcedBackend struct**: The `IcedBackend` struct in `dampen-iced` is deprecated. Use `DampenWidgetBuilder` instead. Its removal is tracked in ROADMAP P1.9; a dedicated migration guide is still pending.
+- **Facade crate `dampen`** (`crates/dampen`): re-exports core, Iced backend, dev tooling, and macros behind one dependency. Macro expansion and code generation now emit `::dampen::` paths, so applications (including all examples and `dampen new` templates) depend on the facade alone. The facade is not yet published to crates.io (outsider-test blocker, 2026-12-19); `dampen new` templates therefore depend on it via git until publication — see `docs/RELEASING.md`.
+- **Flagship example** (`examples/flagship-admin`): manually wired multi-view app (forms, list, themes, shared state, hot reload) that serves as the acceptance example for new features. Interpreted mode only.
+- **`ALL_WIDGET_KINDS`** const in `dampen-core`: single source of truth listing all 43 built-in widget kinds, used by the feature-matrix guard tests.
+- **`docs/FEATURE_MATRIX.md`**: authoritative per-widget/per-mode support matrix (dual-mode policy: both backends or an explicit ❌).
+- **Measured performance numbers** in `docs/PERFORMANCE.md` (parse and hot-reload latencies, with reproduction commands).
+- **Unknown-handler reporting**: `HandlerRegistry` dispatch now reports unregistered handler names on stderr instead of silently doing nothing.
+- **`dampen check` rejects responsive breakpoint attributes** (`mobile-*`, `tablet-*`, `desktop-*`) with an explicit error: they are parsed but applied by neither backend yet.
+- **Parser fuzz tests** (proptest mutations/truncations of valid documents never panic) and `scripts/check-all.{ps1,sh}` local CI-gate scripts.
+
+### Removed (breaking)
+
+- **`IcedBackend` struct and `render()`/`render_with_layout()`** in `dampen-iced` (deprecated since 0.2.7, removal tracked as ROADMAP P1.9). Use `DampenWidgetBuilder` (`from_document` / `from_app_state`).
+- **`dampen-visual-tests` crate** and the `visual-tests` CI job: the crate never implemented rendering (`render_to_png` always returned `NotImplemented`). Reintroduce only with real offscreen rendering.
+
+### Changed
+
+- `dampen new` template: interim git dependency on the unpub­lished `dampen` facade (see `docs/RELEASING.md`), and the codegen-mode scaffold now compiles (fixed `window_settings()`/`subscription` calls in the template's codegen branch).
+- CI now enforces `cargo clippy --workspace --all-targets -- -D warnings` (ROADMAP P1.11), and the workspace `assertions_on_constants = "allow"` lint override was removed.
+- All placeholder tests (`assert!(true)`-only bodies, ~100 of them) were deleted; test counts now reflect real assertions. The LSP server and `#[dampen_app]` macro are frozen (no new features) during the personal-tool phase.
 
 ## [0.3.2] - 2026-02-05
 

@@ -83,6 +83,58 @@ pub enum WidgetKind {
     Custom(String),
 }
 
+/// Every built-in widget kind (all unit variants, in declaration order).
+///
+/// `Custom` is excluded because it carries a user-provided name.
+/// This list is the single source of truth for feature-matrix and
+/// schema-coverage tests: adding a variant to [`WidgetKind`] without
+/// adding it here (and to `get_widget_schema`) fails those tests.
+pub const ALL_WIDGET_KINDS: &[WidgetKind] = &[
+    WidgetKind::Column,
+    WidgetKind::Row,
+    WidgetKind::Container,
+    WidgetKind::Scrollable,
+    WidgetKind::Stack,
+    WidgetKind::Text,
+    WidgetKind::Image,
+    WidgetKind::Svg,
+    WidgetKind::Button,
+    WidgetKind::TextInput,
+    WidgetKind::Checkbox,
+    WidgetKind::Slider,
+    WidgetKind::PickList,
+    WidgetKind::Toggler,
+    WidgetKind::Space,
+    WidgetKind::Rule,
+    WidgetKind::Radio,
+    WidgetKind::ComboBox,
+    WidgetKind::ProgressBar,
+    WidgetKind::Tooltip,
+    WidgetKind::Grid,
+    WidgetKind::Canvas,
+    WidgetKind::CanvasRect,
+    WidgetKind::CanvasCircle,
+    WidgetKind::CanvasLine,
+    WidgetKind::CanvasText,
+    WidgetKind::CanvasGroup,
+    WidgetKind::DatePicker,
+    WidgetKind::TimePicker,
+    WidgetKind::ColorPicker,
+    WidgetKind::Menu,
+    WidgetKind::MenuItem,
+    WidgetKind::MenuSeparator,
+    WidgetKind::ContextMenu,
+    WidgetKind::Float,
+    WidgetKind::DataTable,
+    WidgetKind::DataColumn,
+    WidgetKind::TreeView,
+    WidgetKind::TreeNode,
+    WidgetKind::TabBar,
+    WidgetKind::Tab,
+    WidgetKind::For,
+    WidgetKind::If,
+];
+
 /// A value that can be either static or dynamically bound
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum AttributeValue {

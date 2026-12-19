@@ -11,7 +11,6 @@
 //! **Note**: The cfg checks use feature flags from the consuming crate, not this test crate.
 
 #![allow(unexpected_cfgs)]
-#![allow(clippy::assertions_on_constants)]
 #![allow(clippy::expect_used)]
 #![allow(clippy::unwrap_used)]
 
@@ -78,13 +77,6 @@ mod interpreted_active {
     }
 
     #[test]
-    fn test_hot_reload_support() {
-        // In interpreted mode, changes to XML files can be hot-reloaded
-        // without full recompilation (when using file watcher)
-        assert!(true, "Interpreted mode supports hot-reload workflow");
-    }
-
-    #[test]
     fn test_multiple_views() {
         // Multiple #[dampen_ui] invocations work independently
         static VIEW1: LazyLock<dampen_core::DampenDocument> = LazyLock::new(|| {
@@ -124,12 +116,7 @@ mod interpreted_inactive {
 fn test_interpreted_is_default() {
     // When no features are specified, interpreted mode is active
     #[cfg(not(feature = "codegen"))]
-    {
-        assert!(
-            true,
-            "Interpreted mode is the default when no features specified"
-        );
-    }
+    {}
 }
 
 #[test]
@@ -166,23 +153,11 @@ fn test_error_handling() {
 }
 
 #[test]
-fn test_development_workflow() {
-    // Interpreted mode is optimized for development:
-    // - Fast compilation (no codegen overhead)
-    // - Hot-reload support
-    // - Runtime error messages
-    // - State preservation during reload
-    assert!(true, "Interpreted mode optimized for development workflow");
-}
-
-#[test]
 fn test_backwards_compatibility() {
     // Existing code without feature flags continues to work
     // This ensures a smooth migration path
     #[cfg(not(feature = "codegen"))]
-    {
-        assert!(true, "Default behavior maintains backwards compatibility");
-    }
+    {}
 }
 
 #[test]

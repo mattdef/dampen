@@ -2,8 +2,8 @@
 //
 // This file auto-loads the corresponding checkbox.dampen XML file.
 
-use dampen_core::{AppState, HandlerRegistry};
-use dampen_macros::{UiModel, dampen_ui};
+use ::dampen::{AppState, HandlerRegistry};
+use dampen::{UiModel, dampen_ui};
 use serde::{Deserialize, Serialize};
 
 use crate::{CurrentView, Message};

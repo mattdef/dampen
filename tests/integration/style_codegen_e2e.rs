@@ -576,7 +576,8 @@ mod compilation_verification_tests {
                 assert!(
                     theme_code.code.contains("Background")
                         || theme_code.code.contains("iced::Background"),
-                    "Should use Background type when backgrounds are present"
+                    "Should use Background type when backgrounds are present (checking {})",
+                    type_name
                 );
             }
         }
