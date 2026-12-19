@@ -13,6 +13,15 @@ versions are immutable, the whole set is re-released as **0.3.3**
 (workspace version bump). The `dampen new` template already expects
 the crates.io version dependency (`{{DAMPEN_VERSION}}` → 0.3.3).
 
+**Verified 2026-12-19:** all six crates published at 0.3.3
+(`dampen-core`, `dampen-macros`, `dampen-iced`, `dampen-dev`,
+`dampen`, `dampen-cli`). A fresh `dampen new` scaffold resolves
+`dampen v0.3.3` from crates.io (no path/git substitution) and
+compiles in both interpreted and codegen modes — the original
+outsider failure (`no matching package named 'dampen' found`) is
+closed. Remaining outsider-gate work is human: the tester re-runs
+`scaffold + dampen run` and builds a small multi-view app unaided.
+
 ## Publish checklist (maintainer, needs a crates.io token)
 
 ```bash
