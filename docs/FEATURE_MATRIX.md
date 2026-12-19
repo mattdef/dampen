@@ -88,8 +88,10 @@ the widget-showcase corpus by the guard test above (41 of 43 kinds).
 | Feature | Interpreted | Codegen | Notes |
 |---|---|---|---|
 | Single-view apps | ✅ | ✅ | All 5 supported examples are CI-checked in codegen mode. |
-| Multi-view apps (`#[dampen_app]`) | ✅ | ❌ | Codegen is single-view only. |
-| Shared state `{shared.*}` bindings | ✅ | ✅ | |
+| Multi-view apps (`#[dampen_app]`) | ✅ | ❌ | Recommended multi-view route since 2026-12-19 (unfrozen, focused). Codegen is single-view only. |
+| Built-in navigation (`goto_<view>` / `switch_to_<view>`) | ✅ | ❌ | Intercepted in generated `update()`; unknown targets are a compile error listing valid views. |
+| Handler auto-registration (`#[ui_handler]` + `inventory_handlers!`) | ✅ | ✅ | `inventory_handlers!` generates `create_handler_registry()`. Canonical signatures: simple, value (`String`/`&str`), shared, value+shared, + `iced::Task` command variants; others get a compile error listing supported forms. |
+| Shared state `{shared.*}` bindings | ✅ | ✅ | `{shared.version}` exposes the write counter (`SharedContext::version()`), bumped automatically when a `write()` guard drops. |
 | Shared-state handlers (`WithShared`…) | ✅ | ❌ | Codegen mode does not support handlers taking `SharedContext`. |
 | Hot reload | ✅ | n/a | Codegen requires a rebuild by design. |
 | Hot-reload state preservation | ⚠️ | n/a | Shared state survives; local model state resets on reload. |
@@ -97,7 +99,7 @@ the widget-showcase corpus by the guard test above (41 of 43 kinds).
 | Handler name validation | ✅ | ✅ | `dampen check --handlers <registry.json>`; unknown handler at runtime is reported on stderr by `HandlerRegistry` dispatch (never a silent no-op). |
 | Visual regression tests | ❌ | ❌ | Removed: the crate only ever returned `NotImplemented`. Reintroduce only with real offscreen rendering. |
 | LSP server | 🧊 | 🧊 | Frozen: builds and runs, no new features. |
-| `#[dampen_app]` macro | 🧊 | — | Frozen: existing attributes only; new apps should not depend on new macro magic. |
+| `#[dampen_app]` macro | ✅ | — | Unfrozen 2026-12-19 as the recommended multi-view/shared-state route: built-in navigation, convention validation (clear compile errors), auto-registered handlers. |
 | Editor extensions (Zed/VS Code) | 🧊 | 🧊 | Frozen, maintained out of this repo's critical path. |
 | Legacy `IcedBackend`/`render()` | ❌ | ❌ | Removed in the P1 cleanup. Use `DampenWidgetBuilder`. |
 

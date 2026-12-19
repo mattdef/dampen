@@ -870,3 +870,52 @@ mod shared_model_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod convention_validation_tests {
+    use super::dampen_app;
+
+    #[test]
+    fn missing_create_app_state_is_an_actionable_error() {
+        let attr = quote::quote! {
+            ui_dir = "tests/fixtures/missing_convention/src/ui",
+            message_type = "Message",
+            handler_variant = "Handler"
+        };
+        let item = quote::quote! { struct App; };
+
+        let err = dampen_app::dampen_app_impl(attr, item)
+            .expect_err("must reject a view module without create_app_state");
+        let message = err.to_string();
+        assert!(
+            message.contains("must define `create_app_state`"),
+            "unexpected error: {message}"
+        );
+        assert!(
+            message.contains("pub fn create_app_state() -> ::dampen::AppState<Model>"),
+            "error should show the template to add: {message}"
+        );
+    }
+
+    #[test]
+    fn unknown_navigation_target_lists_valid_views() {
+        let attr = quote::quote! {
+            ui_dir = "tests/fixtures/unknown_nav/src/ui",
+            message_type = "Message",
+            handler_variant = "Handler"
+        };
+        let item = quote::quote! { struct App; };
+
+        let err =
+            dampen_app::dampen_app_impl(attr, item).expect_err("must reject unknown goto_ target");
+        let message = err.to_string();
+        assert!(
+            message.contains("unknown navigation target 'goto_missing'"),
+            "unexpected error: {message}"
+        );
+        assert!(
+            message.contains("goto_window") && message.contains("switch_to_window"),
+            "error should list valid targets: {message}"
+        );
+    }
+}

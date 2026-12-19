@@ -1,15 +1,11 @@
 use ::dampen::AppState;
 use ::dampen::canvas::custom::{CanvasAdapter, CustomProgramContainer};
 use ::dampen::handler::CanvasEvent;
-use ::dampen::handler::HandlerRegistry;
 use dampen::{UiModel, dampen_ui, inventory_handlers, ui_handler};
 use iced::widget::canvas::{self, Geometry, Path, Stroke};
 use iced::{Color, Point, Rectangle, Renderer, Theme, Vector, mouse::Cursor};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
-
-// Import Message and CurrentView from the parent module
-use crate::{CurrentView, Message};
 
 #[dampen_ui("canvas.dampen")]
 mod _app {}
@@ -51,7 +47,10 @@ pub fn create_app_state() -> AppState<Model> {
 }
 
 #[ui_handler]
-pub fn on_canvas_click(model: &mut Model, event: CanvasEvent) {
+pub fn on_canvas_click(model: &mut Model, value: String) {
+    let Ok(event) = serde_json::from_str::<CanvasEvent>(&value) else {
+        return;
+    };
     let dx = event.x - model.circle_x;
     let dy = event.y - model.circle_y;
     let distance_sq = dx * dx + dy * dy;
@@ -64,7 +63,10 @@ pub fn on_canvas_click(model: &mut Model, event: CanvasEvent) {
 }
 
 #[ui_handler]
-pub fn on_canvas_drag(model: &mut Model, event: CanvasEvent) {
+pub fn on_canvas_drag(model: &mut Model, value: String) {
+    let Ok(event) = serde_json::from_str::<CanvasEvent>(&value) else {
+        return;
+    };
     if model.circle_dragging {
         model.circle_x = event.x;
         model.circle_y = event.y;
@@ -72,7 +74,7 @@ pub fn on_canvas_drag(model: &mut Model, event: CanvasEvent) {
 }
 
 #[ui_handler]
-pub fn on_canvas_release(model: &mut Model, _event: CanvasEvent) {
+pub fn on_canvas_release(model: &mut Model, _value: String) {
     model.circle_dragging = false;
 }
 
@@ -86,55 +88,6 @@ pub fn change_color(model: &mut Model) {
 }
 
 inventory_handlers! { change_color, on_canvas_click, on_canvas_drag, on_canvas_release }
-
-pub fn create_handler_registry() -> HandlerRegistry {
-    let registry = HandlerRegistry::new();
-
-    registry.register_with_command("switch_to_window", |_model: &mut dyn std::any::Any| {
-        Box::new(iced::Task::done(Message::SwitchToView(CurrentView::Window)))
-    });
-
-    registry.register_simple("change_color", |model: &mut dyn std::any::Any| {
-        if let Some(m) = model.downcast_mut::<Model>() {
-            change_color(m);
-        }
-    });
-
-    registry.register_with_value(
-        "on_canvas_click",
-        |model: &mut dyn std::any::Any, val: Box<dyn std::any::Any>| {
-            if let Some(m) = model.downcast_mut::<Model>()
-                && let Some(json) = val.downcast_ref::<String>()
-                && let Ok(event) = serde_json::from_str::<CanvasEvent>(json)
-            {
-                on_canvas_click(m, event);
-            }
-        },
-    );
-    registry.register_with_value(
-        "on_canvas_drag",
-        |model: &mut dyn std::any::Any, val: Box<dyn std::any::Any>| {
-            if let Some(m) = model.downcast_mut::<Model>()
-                && let Some(json) = val.downcast_ref::<String>()
-                && let Ok(event) = serde_json::from_str::<CanvasEvent>(json)
-            {
-                on_canvas_drag(m, event);
-            }
-        },
-    );
-    registry.register_with_value(
-        "on_canvas_release",
-        |model: &mut dyn std::any::Any, val: Box<dyn std::any::Any>| {
-            if let Some(m) = model.downcast_mut::<Model>()
-                && let Some(json) = val.downcast_ref::<String>()
-                && let Ok(event) = serde_json::from_str::<CanvasEvent>(json)
-            {
-                on_canvas_release(m, event);
-            }
-        },
-    );
-    registry
-}
 
 // Custom Clock Program
 #[derive(Debug, Default)]

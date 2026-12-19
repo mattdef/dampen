@@ -1,5 +1,4 @@
-use crate::{CurrentView, Message};
-use ::dampen::{AppState, HandlerRegistry};
+use ::dampen::AppState;
 use dampen::{UiModel, dampen_ui, inventory_handlers, ui_handler};
 use serde::{Deserialize, Serialize};
 
@@ -64,55 +63,4 @@ pub fn create_app_state() -> AppState<Model> {
         ..Model::default()
     };
     AppState::with_all(document, model, handler_registry)
-}
-
-pub fn create_handler_registry() -> HandlerRegistry {
-    let registry = HandlerRegistry::new();
-
-    registry.register_simple("toggle_date_picker", |m| {
-        if let Some(m) = m.downcast_mut::<Model>() {
-            toggle_date_picker(m);
-        }
-    });
-    registry.register_simple("toggle_time_picker", |m| {
-        if let Some(m) = m.downcast_mut::<Model>() {
-            toggle_time_picker(m);
-        }
-    });
-    registry.register_with_value(
-        "handle_date_selected",
-        |m: &mut dyn std::any::Any, p: Box<dyn std::any::Any>| {
-            if let Some(m) = m.downcast_mut::<Model>()
-                && let Some(s) = p.downcast_ref::<String>()
-            {
-                handle_date_selected(m, s);
-            }
-        },
-    );
-    registry.register_with_value(
-        "handle_time_selected",
-        |m: &mut dyn std::any::Any, p: Box<dyn std::any::Any>| {
-            if let Some(m) = m.downcast_mut::<Model>()
-                && let Some(s) = p.downcast_ref::<String>()
-            {
-                handle_time_selected(m, s);
-            }
-        },
-    );
-    registry.register_simple("close_date_picker", |m| {
-        if let Some(m) = m.downcast_mut::<Model>() {
-            close_date_picker(m);
-        }
-    });
-    registry.register_simple("close_time_picker", |m| {
-        if let Some(m) = m.downcast_mut::<Model>() {
-            close_time_picker(m);
-        }
-    });
-
-    registry.register_with_command("switch_to_window", |_model: &mut dyn std::any::Any| {
-        Box::new(iced::Task::done(Message::SwitchToView(CurrentView::Window)))
-    });
-
-    registry
 }

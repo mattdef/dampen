@@ -59,6 +59,8 @@
 //! - [`AppState`](crate::state::AppState) - Per-view state container that can hold a `SharedContext`
 //! - [`UiBindable`] - Trait required for shared state types
 
+use std::ops::{Deref, DerefMut};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use crate::binding::{BindingValue, UiBindable};
@@ -122,6 +124,40 @@ where
     S: UiBindable + Send + Sync + 'static,
 {
     state: Arc<RwLock<S>>,
+    version: Arc<AtomicU64>,
+}
+
+/// Write guard returned by [`SharedContext::write`] and
+/// [`SharedContext::try_write`].
+///
+/// Behaves like a `RwLockWriteGuard<S>` (dereferences to the shared
+/// state) and bumps the context's [`SharedContext::version`] counter
+/// when dropped, so any mutation through `shared.write()` is visible
+/// to observers (e.g. the `{shared.version}` binding) without
+/// handlers having to signal changes manually.
+pub struct SharedWriteGuard<'a, S> {
+    guard: RwLockWriteGuard<'a, S>,
+    version: &'a Arc<AtomicU64>,
+}
+
+impl<S> Deref for SharedWriteGuard<'_, S> {
+    type Target = S;
+
+    fn deref(&self) -> &Self::Target {
+        &self.guard
+    }
+}
+
+impl<S> DerefMut for SharedWriteGuard<'_, S> {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.guard
+    }
+}
+
+impl<S> Drop for SharedWriteGuard<'_, S> {
+    fn drop(&mut self) {
+        self.version.fetch_add(1, Ordering::SeqCst);
+    }
 }
 
 impl<S> SharedContext<S>
@@ -159,7 +195,18 @@ where
     pub fn new(initial: S) -> Self {
         Self {
             state: Arc::new(RwLock::new(initial)),
+            version: Arc::new(AtomicU64::new(0)),
         }
+    }
+
+    /// Number of completed writes through [`write`](Self::write) /
+    /// [`try_write`](Self::try_write) on this context (shared across
+    /// all clones).
+    ///
+    /// Useful to detect shared-state changes (and exposed to XML as
+    /// the `{shared.version}` binding).
+    pub fn version(&self) -> u64 {
+        self.version.load(Ordering::SeqCst)
     }
 
     /// Acquire read access to shared state.
@@ -235,8 +282,11 @@ where
     /// assert_eq!(ctx.read().counter, 1);
     /// ```
     #[allow(clippy::expect_used)]
-    pub fn write(&self) -> RwLockWriteGuard<'_, S> {
-        self.state.write().expect("SharedContext lock poisoned")
+    pub fn write(&self) -> SharedWriteGuard<'_, S> {
+        SharedWriteGuard {
+            guard: self.state.write().expect("SharedContext lock poisoned"),
+            version: &self.version,
+        }
     }
 
     /// Try to acquire read access without blocking.
@@ -302,8 +352,11 @@ where
     ///     guard.value = 100;
     /// }
     /// ```
-    pub fn try_write(&self) -> Option<RwLockWriteGuard<'_, S>> {
-        self.state.try_write().ok()
+    pub fn try_write(&self) -> Option<SharedWriteGuard<'_, S>> {
+        self.state.try_write().ok().map(|guard| SharedWriteGuard {
+            guard,
+            version: &self.version,
+        })
     }
 }
 
@@ -318,6 +371,7 @@ where
     fn clone(&self) -> Self {
         Self {
             state: Arc::clone(&self.state),
+            version: Arc::clone(&self.version),
         }
     }
 }
@@ -356,12 +410,25 @@ where
     fn get_field(&self, path: &[&str]) -> Option<BindingValue> {
         // Acquire read lock and delegate to inner state
         let guard = self.read();
-        guard.get_field(path)
+        if let Some(value) = guard.get_field(path) {
+            return Some(value);
+        }
+        // `{shared.version}` exposes the write counter, unless the
+        // shared state shadows it with its own `version` field.
+        if path == ["version"] {
+            return Some(BindingValue::Integer(self.version() as i64));
+        }
+        None
     }
 
     fn available_fields() -> Vec<String> {
-        // Delegate to the inner type's available fields
-        S::available_fields()
+        // Delegate to the inner type's available fields, plus the
+        // synthetic `version` field.
+        let mut fields = S::available_fields();
+        if !fields.iter().any(|f| f == "version") {
+            fields.push("version".to_string());
+        }
+        fields
     }
 }
 
@@ -477,6 +544,40 @@ mod tests {
         // Should succeed when no lock is held
         let guard = ctx.try_write();
         assert!(guard.is_some());
+    }
+
+    #[test]
+    fn test_shared_context_version_bumps_on_write_drop() {
+        let ctx = SharedContext::new(TestState::default());
+        let clone = ctx.clone();
+        assert_eq!(ctx.version(), 0);
+
+        {
+            let mut guard = ctx.write();
+            guard.counter = 1;
+            // Not dropped yet: version still unchanged.
+            assert_eq!(ctx.version(), 0);
+        }
+        assert_eq!(ctx.version(), 1);
+        // Clones share the same counter.
+        assert_eq!(clone.version(), 1);
+
+        if let Some(mut guard) = ctx.try_write() {
+            guard.counter = 2;
+        }
+        assert_eq!(clone.version(), 2);
+    }
+
+    #[test]
+    fn test_shared_context_version_binding() {
+        let ctx = SharedContext::new(TestState::default());
+        assert_eq!(ctx.get_field(&["version"]), Some(BindingValue::Integer(0)));
+
+        ctx.write().counter = 9;
+        assert_eq!(ctx.get_field(&["version"]), Some(BindingValue::Integer(1)));
+        assert_eq!(ctx.get_field(&["counter"]), Some(BindingValue::Integer(9)));
+
+        assert!(SharedContext::<TestState>::available_fields().contains(&"version".to_string()));
     }
 
     // ========================================

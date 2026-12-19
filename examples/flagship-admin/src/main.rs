@@ -360,11 +360,31 @@ mod tests {
         let mut app = App::init();
 
         let _ = app.update(Message::SwitchToView(CurrentView::Settings));
+        let before = app.shared.version();
         let _ = app.update(handler("name_changed", Some("  Ada  ")));
         let _ = app.update(handler("save_name", None));
 
         assert_eq!(app.shared.read().username, "Ada");
         assert!(app.settings.model.status_text.contains("Saved for Ada"));
+        assert_eq!(app.shared.version(), before + 1);
+    }
+
+    #[test]
+    fn shared_writes_bump_version_exposed_as_binding() {
+        let mut app = App::init();
+        let before = app.shared.version();
+
+        let _ = app.update(Message::SwitchToView(CurrentView::Settings));
+        let _ = app.update(handler("bump_notifications", None));
+        let _ = app.update(handler("bump_notifications", None));
+
+        assert_eq!(app.shared.version(), before + 2);
+        // The synthetic `{shared.version}` binding observes the same counter.
+        use dampen::UiBindable;
+        assert_eq!(
+            app.shared.get_field(&["version"]),
+            Some(dampen::BindingValue::Integer((before + 2) as i64))
+        );
     }
 
     #[test]

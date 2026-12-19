@@ -1,4 +1,4 @@
-use ::dampen::{AppState, HandlerRegistry};
+use ::dampen::AppState;
 use dampen::{UiModel, dampen_ui, inventory_handlers, ui_handler};
 use serde::{Deserialize, Serialize};
 
@@ -31,8 +31,4 @@ pub fn create_app_state() -> AppState<Model> {
     let document = _window::document();
     let handler_registry = create_handler_registry();
     AppState::with_handlers(document, handler_registry)
-}
-
-pub fn create_handler_registry() -> HandlerRegistry {
-    HandlerRegistry::new()
 }

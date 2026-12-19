@@ -298,7 +298,10 @@ fn test_new_creates_valid_rust_code() {
         window_rs.contains("#[derive(Default, UiModel, Serialize, Deserialize, Clone, Debug)]")
     );
     assert!(window_rs.contains("#[dampen_ui(\"window.dampen\")]"));
-    assert!(window_rs.contains("HandlerRegistry::new"));
+    // Handlers are auto-registered via inventory_handlers! (which
+    // generates create_handler_registry): no manual register boilerplate.
+    assert!(window_rs.contains("inventory_handlers!"));
+    assert!(!window_rs.contains("HandlerRegistry::new"));
 }
 
 #[test]

@@ -36,7 +36,6 @@ use ::dampen::FileEvent;
 #[cfg(feature = "interpreted")]
 #[derive(Clone, Debug)]
 enum Message {
-    SwitchToView(CurrentView),
     /// Handler invocation from UI widgets
     Handler(HandlerMessage),
     /// Hot-reload event (development mode only)
@@ -61,7 +60,6 @@ enum Message {
     dismiss_error_variant = "DismissError",
     system_theme_variant = "SystemThemeChanged",
     exclude = ["theme/*"],
-    switch_view_variant = "SwitchToView",
     default_view = "window",
     persistence = true,
     app_name = "macro-shared-state",
@@ -88,6 +86,80 @@ pub fn main() -> iced::Result {
     .title("Dampen Hello World!")
     .subscription(MacroSharedStateApp::subscription)
     .run()
+}
+
+// ============================================================================
+// TESTS (headless: drive the generated App::update directly)
+// ============================================================================
+#[cfg(all(test, feature = "interpreted"))]
+mod tests {
+    use super::*;
+
+    fn handler(name: &str, value: Option<&str>) -> Message {
+        Message::Handler(HandlerMessage::Handler(
+            name.to_string(),
+            value.map(str::to_string),
+        ))
+    }
+
+    #[test]
+    fn shared_state_flows_from_settings_to_window() {
+        let (mut app, _) = MacroSharedStateApp::init();
+        assert_eq!(app.shared.read().username, "Guest");
+        let before = app.shared.version();
+
+        // Write from the settings view (auto-registered shared handler).
+        app.current_view = CurrentView::Settings;
+        let _ = app.update(handler("change_username", Some("Alice")));
+        assert_eq!(app.shared.read().username, "Alice");
+        assert_eq!(app.shared.version(), before + 1);
+
+        // Read from the window view: sees the value written by settings.
+        app.current_view = CurrentView::Window;
+        let _ = app.update(handler("read_theme", None));
+        assert!(
+            app.window_state.model.local_message.contains("Alice"),
+            "window should read shared username, got: {}",
+            app.window_state.model.local_message
+        );
+    }
+
+    #[test]
+    fn theme_and_notifications_persist_across_views() {
+        let (mut app, _) = MacroSharedStateApp::init();
+        app.current_view = CurrentView::Settings;
+        let _ = app.update(handler("change_theme", Some("Dark")));
+        let _ = app.update(handler("increment_notifications", None));
+        let _ = app.update(handler("increment_notifications", None));
+
+        app.current_view = CurrentView::Window;
+        let _ = app.update(handler("read_theme", None));
+        assert!(app.window_state.model.local_message.contains("Dark"));
+        assert_eq!(app.shared.read().theme, "Dark");
+        assert_eq!(app.shared.read().notification_count, 2);
+    }
+
+    #[test]
+    fn builtin_navigation_switches_views_without_handlers() {
+        let (mut app, _) = MacroSharedStateApp::init();
+        assert_eq!(app.current_view, CurrentView::Window);
+
+        let _ = app.update(handler("goto_settings", None));
+        assert_eq!(app.current_view, CurrentView::Settings);
+
+        let _ = app.update(handler("switch_to_window", None));
+        assert_eq!(app.current_view, CurrentView::Window);
+    }
+
+    #[test]
+    fn views_build() {
+        let (mut app, _) = MacroSharedStateApp::init();
+        {
+            let _element = app.view();
+        }
+        app.current_view = CurrentView::Settings;
+        let _element = app.view();
+    }
 }
 
 // ============================================================================

@@ -1063,6 +1063,8 @@ pub fn generate_update_method(views: &[ViewInfo], attrs: &MacroAttributes) -> To
         None
     };
 
+    let navigation_intercept = generate_navigation_intercept(views, attrs);
+
     quote! {
         pub fn update(&mut self, message: #message_type) -> iced::Task<#message_type> {
             #[cfg(debug_assertions)]
@@ -1072,6 +1074,7 @@ pub fn generate_update_method(views: &[ViewInfo], attrs: &MacroAttributes) -> To
 
             match message {
                 #message_type::#handler_variant(handler_msg) => {
+                    #navigation_intercept
                     match self.current_view {
                         #(#view_match_arms)*
                     }
@@ -1442,6 +1445,190 @@ pub fn generate_subscription_method(
 ///
 /// Generates struct definition with fields, `init()`, `update()`, `view()`, `subscription()`, etc.
 #[doc(hidden)] // Not part of public API, but accessible to tests via #[path]
+/// Generates the built-in navigation interception for handler messages.
+///
+/// `goto_<view>` and `switch_to_<view>` (where `<view>` is a discovered
+/// view's snake_case name) switch `current_view` directly, so views do not
+/// need to register navigation command handlers by hand.
+fn generate_navigation_intercept(views: &[ViewInfo], attrs: &MacroAttributes) -> TokenStream {
+    if views.is_empty() {
+        return quote! {};
+    }
+    let message_type = &attrs.message_type;
+    let arms = views.iter().map(|v| {
+        let variant = Ident::new(&v.variant_name, proc_macro2::Span::call_site());
+        let goto = format!("goto_{}", v.view_name);
+        let switch_to = format!("switch_to_{}", v.view_name);
+        // When a `switch_view_variant` is configured, go through it so the
+        // generated arm stays on the normal message path (and the variant
+        // is constructed); otherwise switch directly.
+        let action = match &attrs.switch_view_variant {
+            Some(switch_variant) => quote! {
+                return iced::Task::done(#message_type::#switch_variant(CurrentView::#variant));
+            },
+            None => quote! {
+                self.current_view = CurrentView::#variant;
+                return iced::Task::none();
+            },
+        };
+        quote! {
+            #goto | #switch_to => {
+                #action
+            }
+        }
+    });
+    quote! {
+        if let ::dampen::HandlerMessage::Handler(name, _value) = &handler_msg {
+            match name.as_str() {
+                #(#arms)*
+                _ => {}
+            }
+        }
+    }
+}
+
+/// Collects all `goto_*` / `switch_to_*` handler-like tokens referenced in
+/// a `.dampen` file.
+fn extract_navigation_refs(xml: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    for prefix in ["goto_", "switch_to_"] {
+        let mut rest = xml;
+        while let Some(pos) = rest.find(prefix) {
+            let after = &rest[pos + prefix.len()..];
+            let suffix: String = after
+                .chars()
+                .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                .collect();
+            if !suffix.is_empty() {
+                let full = format!("{prefix}{suffix}");
+                if !found.contains(&full) {
+                    found.push(full);
+                }
+            }
+            rest = &rest[pos + prefix.len()..];
+        }
+    }
+    found
+}
+
+/// Validates view-module conventions before generating code, so mistakes
+/// surface as actionable macro errors rather than rustc errors inside
+/// generated code.
+fn validate_view_conventions(
+    views: &[ViewInfo],
+    attrs: &MacroAttributes,
+) -> Result<(), syn::Error> {
+    let span = proc_macro2::Span::call_site();
+    let view_names: Vec<&str> = views.iter().map(|v| v.view_name.as_str()).collect();
+    let valid_targets: Vec<String> = view_names
+        .iter()
+        .flat_map(|n| [format!("goto_{n}"), format!("switch_to_{n}")])
+        .collect();
+
+    for view in views {
+        let rs_source = std::fs::read_to_string(&view.rs_file).map_err(|e| {
+            syn::Error::new(
+                span,
+                format!("cannot read view module '{}': {e}", view.rs_file.display()),
+            )
+        })?;
+        let parsed: Option<syn::File> = syn::parse_file(&rs_source).ok();
+
+        if let Some(file) = &parsed {
+            let has_fn = |name: &str| {
+                file.items
+                    .iter()
+                    .any(|item| matches!(item, syn::Item::Fn(f) if f.sig.ident == name))
+            };
+
+            if let Some(shared_model) = &attrs.shared_model {
+                if !has_fn("create_app_state_with_shared") {
+                    let mod_hint = view.view_name.as_str();
+                    return Err(syn::Error::new(
+                        span,
+                        format!(
+                            "view module '{}' must define `create_app_state_with_shared` because \
+                             `shared_model = \"{shared_model}\"` is set in #[dampen_app]\n\
+                             help: add this function to the module:\n\
+                             \x20   pub fn create_app_state_with_shared(\n\
+                             \x20       shared: ::dampen::SharedContext<shared::{shared_model}>,\n\
+                             \x20   ) -> ::dampen::AppState<Model, shared::{shared_model}> {{\n\
+                             \x20       let document = _{mod_hint}::document();\n\
+                             \x20       let handlers = create_handler_registry();\n\
+                             \x20       ::dampen::AppState::with_shared(document, Model::default(), handlers, shared)\n\
+                             \x20   }}\n\
+                             (adjust the `_{mod_hint}` document module name to your #[dampen_ui] module)",
+                            view.rs_file.display()
+                        ),
+                    ));
+                }
+            } else if !has_fn("create_app_state") {
+                let mod_hint = view.view_name.as_str();
+                return Err(syn::Error::new(
+                    span,
+                    format!(
+                        "view module '{}' must define `create_app_state`\n\
+                         help: add this function to the module:\n\
+                         \x20   pub fn create_app_state() -> ::dampen::AppState<Model> {{\n\
+                         \x20       let document = _{mod_hint}::document();\n\
+                         \x20       let handlers = create_handler_registry();\n\
+                         \x20       ::dampen::AppState::with_handlers(document, handlers)\n\
+                         \x20   }}\n\
+                         (adjust the `_{mod_hint}` document module name to your #[dampen_ui] module)",
+                        view.rs_file.display()
+                    ),
+                ));
+            }
+
+            if !has_fn("create_handler_registry") && !rs_source.contains("inventory_handlers!") {
+                return Err(syn::Error::new(
+                    span,
+                    format!(
+                        "view module '{}' does not provide `create_handler_registry`\n\
+                         help: list your #[ui_handler] functions with `inventory_handlers! {{ ... }}` \
+                         (the macro generates create_handler_registry() and auto-registers each \
+                         #[ui_handler]), or define create_handler_registry() manually",
+                        view.rs_file.display()
+                    ),
+                ));
+            }
+        }
+
+        let xml = std::fs::read_to_string(&view.dampen_file).map_err(|e| {
+            syn::Error::new(
+                span,
+                format!("cannot read UI file '{}': {e}", view.dampen_file.display()),
+            )
+        })?;
+        for handler in extract_navigation_refs(&xml) {
+            let suffix = handler
+                .strip_prefix("goto_")
+                .or_else(|| handler.strip_prefix("switch_to_"))
+                .unwrap_or(&handler);
+            let is_view_target = view_names.contains(&suffix);
+            // Escape hatch: a custom handler with this exact name defined or
+            // registered in the view module is dispatched through the registry.
+            let is_custom_handler = rs_source.contains(handler.as_str());
+            if !is_view_target && !is_custom_handler {
+                return Err(syn::Error::new(
+                    span,
+                    format!(
+                        "unknown navigation target '{handler}' in '{}'\n\
+                         help: built-in navigation accepts {}\n\
+                         help: if '{handler}' is a custom handler, define/register it in '{}' \
+                         (or rename it without the goto_/switch_to_ prefix)",
+                        view.dampen_file.display(),
+                        valid_targets.join(", "),
+                        view.rs_file.display()
+                    ),
+                ));
+            }
+        }
+    }
+
+    Ok(())
+}
+
 pub fn dampen_app_impl(attr: TokenStream, item: TokenStream) -> Result<TokenStream, syn::Error> {
     // Parse attributes
     let attrs: MacroAttributes = syn::parse2(attr)?;
@@ -1497,6 +1684,10 @@ pub fn dampen_app_impl(attr: TokenStream, item: TokenStream) -> Result<TokenStre
             ));
         }
     }
+
+    // Validate view-module conventions and navigation targets early, with
+    // actionable messages instead of rustc errors inside generated code.
+    validate_view_conventions(&views, &attrs)?;
 
     // Generate code
     let current_view_enum = generate_current_view_enum(&views);

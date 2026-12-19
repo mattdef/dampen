@@ -26,7 +26,7 @@
             <button label="🔔 Add Notification" on_click="increment_notifications" />
         </column>
         
-        <button label="🏠 Back to Main" on_click="goto_main" />
+        <button label="🏠 Back to Main" on_click="goto_window" />
         
         <text value="💡 Tip: Changes persist across views and hot-reload!" 
               size="12" />

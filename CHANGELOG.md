@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-19
+
+### Added
+
+- **`#[ui_handler]` auto-registration**: the macro emits a hidden `__dampen_register_<name>` function for canonical handler signatures — `fn(&mut Model)`, `fn(&mut Model, value: String | &str)`, `fn(&mut Model, &SharedContext<S>)`, `fn(&mut Model, value: String, &SharedContext<S>)`, plus `-> iced::Task<Message>` command variants (with/without shared). Other signatures get a compile error listing the supported forms.
+- **`inventory_handlers!` now generates `create_handler_registry()`**: every listed `#[ui_handler]` is registered with the right `HandlerRegistry::register_*` variant, removing the manual downcast boilerplate from view modules, examples and `dampen new`/`dampen add` templates.
+- **Built-in view navigation**: `#[dampen_app]` intercepts `goto_<view>` / `switch_to_<view>` handler names in the generated `update()` (through `switch_view_variant` when configured, direct switch otherwise). Unknown navigation targets in `.dampen` files are a compile error listing the valid names.
+- **Actionable macro convention errors**: `#[dampen_app]` validates that each view module defines `create_app_state` / `create_app_state_with_shared` and a handler registry (manual or via `inventory_handlers!`), showing the exact template to add when missing.
+- **`SharedContext::version()` / `{shared.version}`**: write guards (`SharedContext::write`, `try_write`, `AppState::shared_mut`) now bump an atomic version counter when dropped, exposed as a method and as a synthetic binding field.
+- Headless tests for the refactored `macro-shared-state` example (shared state flow between views, built-in navigation, view construction), flagship version-bump test, and full canonical-forms auto-registration tests (`crates/dampen-core/tests/handler_auto_register_tests.rs`).
+
+### Changed
+
+- **`#[dampen_app]` unfrozen** as the recommended multi-view + shared-state route (interpreted mode). `examples/macro-shared-state` was refactored onto auto-registered handlers, built-in navigation and no `_refresh_trigger` workaround; `docs/USAGE.md` "Multi-View Apps and Shared State" was rewritten with the exact API.
+- `examples/widget-showcase` canvas handlers now take `value: String` (JSON event decoded in the handler) so they can be auto-registered; manual registries were removed from hello-world, counter, styling, theming, todo-app, canvas, color_picker, datetime_picker, menu and macro-shared-state.
+- `examples/flagship-admin`: dropped the `_refresh_trigger` field (shared writes bump the version automatically; views re-render on every update).
+- **Breaking for hand-written registries**: a module that uses both `inventory_handlers!` and a manual `create_handler_registry()` must drop the manual function (the macro now generates it). Non-canonical `#[ui_handler]` signatures (e.g. custom event types) must be registered manually without the attribute and get a clear compile error otherwise.
+
 ## [0.3.3] - 2026-12-19
 
 ### Added
@@ -431,7 +449,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Getting started guide
 - API documentation
 
-[Unreleased]: https://github.com/mattdef/dampen/compare/v0.3.3...HEAD
+[Unreleased]: https://github.com/mattdef/dampen/compare/v0.3.4...HEAD
+[0.3.4]: https://github.com/mattdef/dampen/releases/tag/v0.3.4
 [0.3.3]: https://github.com/mattdef/dampen/releases/tag/v0.3.3
 [0.3.2]: https://github.com/mattdef/dampen/releases/tag/v0.3.2
 [0.3.1]: https://github.com/mattdef/dampen/releases/tag/v0.3.1

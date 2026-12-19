@@ -69,9 +69,9 @@ mod theme_context;
 pub use theme_context::ThemeContext;
 
 use std::marker::PhantomData;
-use std::sync::{RwLockReadGuard, RwLockWriteGuard};
+use std::sync::RwLockReadGuard;
 
-use crate::shared::SharedContext;
+use crate::shared::{SharedContext, SharedWriteGuard};
 use crate::{binding::UiBindable, handler::HandlerRegistry, ir::DampenDocument};
 
 /// Application state container for a Dampen UI view.
@@ -331,7 +331,7 @@ impl<M: UiBindable, S: UiBindable + Send + Sync + 'static> AppState<M, S> {
     ///     guard.theme = "light".to_string();
     /// }
     /// ```
-    pub fn shared_mut(&self) -> Option<RwLockWriteGuard<'_, S>> {
+    pub fn shared_mut(&self) -> Option<SharedWriteGuard<'_, S>> {
         self.shared_context.as_ref().map(|ctx| ctx.write())
     }
 

@@ -16,9 +16,6 @@ pub struct Model {
     pub display_name: String,
     /// Last save result shown in the UI.
     pub status_text: String,
-    /// Bumped whenever shared state changes, to force a re-render.
-    #[ui_skip]
-    pub refresh_trigger: usize,
 }
 
 /// Validates and normalizes a display name.
@@ -72,20 +69,18 @@ pub fn create_handler_registry() -> HandlerRegistry {
                     }
                     Err(msg) => m.status_text = msg,
                 }
-                m.refresh_trigger += 1;
             }
         },
     );
 
+    // Shared writes bump `SharedContext::version()` automatically (the
+    // write guard does it on drop); no manual refresh field is needed,
+    // every Iced update re-runs view() and reads the new shared value.
     registry.register_with_shared(
         "bump_notifications",
-        |model: &mut dyn Any, shared: &dyn Any| {
-            if let (Some(m), Some(s)) = (
-                model.downcast_mut::<Model>(),
-                shared.downcast_ref::<SharedContext<SharedState>>(),
-            ) {
+        |_model: &mut dyn Any, shared: &dyn Any| {
+            if let Some(s) = shared.downcast_ref::<SharedContext<SharedState>>() {
                 s.write().notifications += 1;
-                m.refresh_trigger += 1;
             }
         },
     );

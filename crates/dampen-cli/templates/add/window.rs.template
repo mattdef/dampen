@@ -2,7 +2,7 @@
 //
 // This file is automatically compiled and loads the corresponding {{WINDOW_NAME}}.dampen XML file.
 
-use ::dampen::{AppState, HandlerRegistry};
+use ::dampen::AppState;
 use dampen::{UiModel, dampen_ui, ui_handler, inventory_handlers};
 use serde::{Deserialize, Serialize};
 
@@ -28,7 +28,22 @@ pub fn on_action(model: &mut Model) {
     model.message = "Action triggered!".to_string();
 }
 
-// Declare all handlers in this module for build-time code generation
+// Shared handlers use the same macro; the parameter order is fixed:
+// (model, value: String, shared: &SharedContext<SharedState>) or without
+// the value parameter. Example (uncomment together with the imports above):
+//
+// #[ui_handler]
+// pub fn on_shared_action(
+//     _model: &mut Model,
+//     value: String,
+//     shared: &SharedContext<SharedState>,
+// ) {
+//     shared.write().last_action = value;
+// }
+
+// Declare all handlers in this module for build-time code generation.
+// `inventory_handlers!` also generates `create_handler_registry()`, which
+// auto-registers every #[ui_handler] function listed here.
 inventory_handlers! {
     on_action
 }
@@ -42,31 +57,17 @@ pub fn create_app_state() -> AppState<Model> {
     AppState::with_handlers(document, handler_registry)
 }
 
-/// Create the AppState WITH shared context (for shared state across views).
-///
-/// Use this constructor when shared_model IS enabled in #[dampen_app].
-/// The macro will automatically call this function and pass the SharedContext.
-///
-/// To enable:
-/// 1. Uncomment the imports at the top of this file
-/// 2. Uncomment this function
-/// 3. Add `shared_model = "SharedState"` to #[dampen_app] in main.rs
-/// 4. Create `src/shared.rs` with your SharedState model
-///
-/// Example shared handler:
-/// ```rust,ignore
-/// registry.register_with_shared("read_theme", |model, shared| {
-///     if let (Some(m), Some(s)) = (
-///         model.downcast_mut::<Model>(),
-///         shared.downcast_ref::<SharedContext<SharedState>>()
-///     ) {
-///         let guard = s.read();
-///         m.message = format!("Theme: {}", guard.theme);
-///     }
-/// });
-/// ```
+// Create the AppState WITH shared context (for shared state across views).
+//
+// Use this constructor when shared_model IS enabled in #[dampen_app].
+// The macro automatically calls this function and passes the SharedContext.
+//
+// To enable:
+// 1. Create `src/shared.rs` with your SharedState model
+// 2. Uncomment the imports at the top of this file
+// 3. Uncomment this function
+// 4. Add `shared_model = "SharedState"` to #[dampen_app] in main.rs
 /*
-#[allow(dead_code)]
 pub fn create_app_state_with_shared(
     shared: SharedContext<SharedState>,
 ) -> AppState<Model, SharedState> {
@@ -77,16 +78,6 @@ pub fn create_app_state_with_shared(
 }
 */
 
-/// Create and configure the handler registry.
-pub fn create_handler_registry() -> HandlerRegistry {
-    let registry = HandlerRegistry::new();
-
-    // Register handlers for {{WINDOW_NAME}}
-    registry.register_simple("on_action", |model: &mut dyn std::any::Any| {
-        if let Some(m) = model.downcast_mut::<Model>() {
-            on_action(m);
-        }
-    });
-
-    registry
-}
+// Navigation between views is built in: use `on_click="switch_to_<view>"`
+// (or `goto_<view>`) in the XML, where `<view>` is another view's file name
+// (e.g. `switch_to_window`). No Rust handler is needed for navigation.

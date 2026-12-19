@@ -153,7 +153,7 @@ pub use state::ThemeContext;
 ///
 /// This module provides the [`SharedContext`] struct for
 /// sharing state across multiple views in a Dampen application.
-pub use shared::SharedContext;
+pub use shared::{SharedContext, SharedWriteGuard};
 
 /// Tokenize a binding expression for debugging or custom processing.
 pub use expr::tokenize_binding_expr;

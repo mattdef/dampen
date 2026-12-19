@@ -4,7 +4,7 @@
 
 **Declarative UI framework for Rust with Iced backend, hot-reloading and advanced styling**
 
-[![Version](https://img.shields.io/badge/version-0.3.3-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.4-blue)](CHANGELOG.md)
 [![Status](https://img.shields.io/badge/status-Active%20Development-yellow)](README.md)
 [![Rust](https://img.shields.io/badge/rust-1.90+-orange)](https://rust-lang.org)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-green)](LICENSE-MIT)
@@ -190,6 +190,8 @@ The long-term goal is to enable Rust developers to create modern desktop applica
 > Priority order following the 2026-11-10 audit. **No new feature should be started before P0 is green.** P1 makes the dual-mode promise credible; P2 builds adoption.
 >
 > **Status update (2026-12, personal-tool freeze):** P0 verified green locally (fmt, clippy, workspace tests, codegen examples). P1.9 done (`IcedBackend` removed), P1.11 done (`clippy --all-targets` enforced in CI; all `assert!(true)` placeholder tests removed). P1.4 reversed: the stub `dampen-visual-tests` crate was deleted instead of implemented. Dampen is now **personal-tool first**: no new widgets until the flagship example ships; LSP/`dampen_app`/editor extensions are frozen. See [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md) for the authoritative feature status. Since then: `codegen/view.rs` split by widget family (guard tests green), flagship gained a `data_table` catalog view and manual window-state persistence, and the dual-mode checkpoint was measured (see FEATURE_MATRIX).
+
+**Outsider gate follow-up (2026-12-19):** the tester built a multi-view app but could not wire shared state between views. Response: `#[dampen_app]` was unfrozen as the recommended multi-view route, `#[ui_handler]` + `inventory_handlers!` now auto-register handlers (`create_handler_registry()` generated), `goto_<view>` / `switch_to_<view>` navigation is built in, macro convention errors are actionable, and `SharedContext::version()` / `{shared.version}` exposes automatic refresh (no `_refresh_trigger`). `examples/macro-shared-state` and `docs/USAGE.md` were rewritten as the reference; the tester needs to re-run the shared-state step.
 
 ### P0 — Blockers (days)
 

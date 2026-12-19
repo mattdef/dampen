@@ -896,420 +896,259 @@ A dedicated migration guide for existing multi-view applications is still pendin
 
 ---
 
-### Shared State for Multi-View Applications
+### Multi-View Apps and Shared State
 
-**NEW in v0.2.4!** Share state across multiple views in your application using `SharedContext`.
+The recommended way to build a multi-view application with shared data
+is the `#[dampen_app]` macro. It discovers your views, generates the
+`CurrentView` enum, the `App` struct, view switching, shared-state
+wiring and handler dispatch.
 
-#### When to Use Shared State
+#### Quick start
 
-Use shared state when you need:
-- **User preferences** (theme, language) accessible from all views
-- **Session data** (logged-in user, auth tokens) shared across windows
-- **Application-wide settings** that multiple views can read and modify
-- **Cross-view communication** where one view's action affects another view's display
-
-#### Using the `#[dampen_app]` Macro (Recommended)
-
-The easiest way to add shared state is using the `shared_model` attribute:
-
-1. **Define your shared state model** in `src/shared.rs`:
+1. **Shared state** in `src/shared.rs`:
 
 ```rust
-use dampen_macros::UiModel;
-use serde::{Deserialize, Serialize};
+use dampen::UiModel;
 
-#[derive(Clone, Default, UiModel, Serialize, Deserialize)]
+#[derive(Clone, Debug, UiModel)]
 pub struct SharedState {
-    pub theme: String,
     pub username: String,
-    pub language: String,
+    pub theme: String,
+}
+
+impl Default for SharedState {
+    fn default() -> Self {
+        Self {
+            username: "Guest".to_string(),
+            theme: "Light".to_string(),
+        }
+    }
 }
 ```
 
-2. **Add `shared_model` to your `#[dampen_app]` macro**:
+2. **A view module** `src/ui/window.rs` (+ `src/ui/window.dampen`).
+   Handlers are plain functions marked `#[ui_handler]`;
+   `inventory_handlers!` auto-registers them and generates
+   `create_handler_registry()` (no manual downcasting):
 
 ```rust
-mod shared;  // Import the shared module
+use crate::shared::SharedState;
+use ::dampen::{AppState, SharedContext};
+use dampen::{UiModel, dampen_ui, inventory_handlers, ui_handler};
+use serde::{Deserialize, Serialize};
+
+#[dampen_ui("window.dampen")]
+mod _window {}
+
+#[derive(Default, UiModel, Serialize, Deserialize, Clone, Debug)]
+pub struct Model {
+    pub local_message: String,
+}
+
+/// Simple handler: only the view model.
+#[ui_handler]
+pub fn update_local(model: &mut Model) {
+    model.local_message = "Updated".to_string();
+}
+
+/// Shared handler: reads cross-view state (parameter order is fixed).
+#[ui_handler]
+pub fn read_theme(model: &mut Model, shared: &SharedContext<SharedState>) {
+    let guard = shared.read();
+    model.local_message = format!("Theme: {} (user: {})", guard.theme, guard.username);
+}
+
+inventory_handlers! {
+    update_local,
+    read_theme
+}
+
+pub fn create_app_state_with_shared(
+    shared: SharedContext<SharedState>,
+) -> AppState<Model, SharedState> {
+    let document = _window::document();
+    let handlers = create_handler_registry();
+    AppState::with_shared(document, Model::default(), handlers, shared)
+}
+```
+
+A second view that *writes* shared state (e.g. `src/ui/settings.rs`)
+uses the same pattern:
+
+```rust
+#[ui_handler]
+pub fn change_username(
+    _model: &mut Model,
+    value: String,
+    shared: &SharedContext<SharedState>,
+) {
+    shared.write().username = value; // bumps SharedContext::version()
+}
+
+inventory_handlers! {
+    change_username
+}
+
+pub fn create_app_state_with_shared(
+    shared: SharedContext<SharedState>,
+) -> AppState<Model, SharedState> {
+    let document = _settings::document();
+    let handlers = create_handler_registry();
+    AppState::with_shared(document, Model::default(), handlers, shared)
+}
+```
+
+3. **XML** reads shared state with `{shared.field}` and navigates
+   with the built-in `goto_<view>` / `switch_to_<view>` handlers:
+
+```xml
+<!-- src/ui/window.dampen -->
+<dampen version="1.1">
+    <column padding="24" spacing="12">
+        <text value="Hello {shared.username} (theme: {shared.theme})" />
+        <text value="{local_message}" />
+        <button label="Read theme" on_click="read_theme" />
+        <button label="Settings" on_click="goto_settings" />
+    </column>
+</dampen>
+```
+
+```xml
+<!-- src/ui/settings.dampen -->
+<dampen version="1.1">
+    <column padding="24" spacing="12">
+        <button label="Alice" on_click="change_username:'Alice'" />
+        <button label="Back" on_click="goto_window" />
+    </column>
+</dampen>
+```
+
+4. **main.rs** wires the macro:
+
+```rust
+mod shared;
+mod ui;
+
+use dampen::dampen_app;
+use ::dampen::HandlerMessage;
+
+#[derive(Clone, Debug)]
+enum Message {
+    Handler(HandlerMessage),
+}
 
 #[dampen_app(
     ui_dir = "src/ui",
     message_type = "Message",
     handler_variant = "Handler",
-    shared_model = "SharedState"  // ← Add this line!
+    shared_model = "SharedState",
+    default_view = "window",
 )]
 struct MyApp;
-```
 
-**That's it!** The macro automatically:
-- ✅ Creates `SharedContext<shared::SharedState>`
-- ✅ Initializes it with `SharedState::default()`
-- ✅ Passes it to all views via `create_app_state_with_shared()`
-- ✅ Configures handlers to use `dispatch_with_shared()`
-
-3. **Update your view modules** to support shared context:
-
-```rust
-// In src/ui/window.rs
-pub fn create_app_state_with_shared(
-    shared: SharedContext<SharedState>
-) -> AppState<Model, SharedState> {
-    let document = _window::document();
-    let handlers = create_handler_registry();
-    AppState::with_handlers(document, handlers)
-        .with_shared_context(shared)
-}
-
-// Keep the old function for backward compatibility
-pub fn create_app_state() -> AppState<Model> {
-    let document = _window::document();
-    let handlers = create_handler_registry();
-    AppState::with_handlers(document, handlers)
+pub fn main() -> iced::Result {
+    iced::application(MyApp::init, MyApp::update, MyApp::view)
+        .theme(MyApp::theme)
+        .title("My App")
+        .run()
 }
 ```
 
-4. **Use `{shared.field}` bindings** in your XML:
+That is the whole wiring: no `create_handler_registry()` to write, no
+navigation handlers to write, no `SharedContext` plumbing in `main.rs`.
 
-```xml
-<dampen>
-    <column padding="40" spacing="20">
-        <text value="Welcome, {shared.username}!" size="24" />
-        <text value="Theme: {shared.theme}" size="16" />
-        <text value="Language: {shared.language}" size="16" />
-    </column>
-</dampen>
-```
+#### Handler signatures accepted by `#[ui_handler]`
 
-5. **Create handlers that modify shared state** as described in the handler variants section below.
+| Signature | Registered as |
+|---|---|
+| `fn h(model: &mut Model)` | `Simple` |
+| `fn h(model: &mut Model, value: String)` (or `&str`) | `WithValue` |
+| `fn h(model: &mut Model, shared: &SharedContext<S>)` | `WithShared` |
+| `fn h(model: &mut Model, value: String, shared: &SharedContext<S>)` | `WithValueAndShared` |
+| `fn h(model: &mut Model) -> iced::Task<Message>` | `WithCommand` |
+| `fn h(model: &mut Model, shared: &SharedContext<S>) -> iced::Task<Message>` | `WithCommandAndShared` |
 
-**See the `macro-shared-state` example for a complete working application:**
+The parameter order is fixed (`model`, then `value`, then `shared`).
+Any other signature (for example a custom event type) is a compile
+error listing these forms: remove `#[ui_handler]` from it and register
+it manually with `HandlerRegistry::register_*()`.
+
+#### Built-in navigation
+
+`goto_<view>` and `switch_to_<view>` (where `<view>` is a discovered
+view's file stem, e.g. `goto_settings` / `switch_to_window`) switch the
+current view inside the generated `update()`. Referencing an unknown
+target from a `.dampen` file is a compile error that lists the valid
+`goto_*`/`switch_to_*` names. If you need a custom handler whose name
+starts with `goto_`/`switch_to_`, define or register it in the view's
+module and the macro lets it through to the registry.
+
+#### How shared-state refresh works
+
+- Every Iced message runs `App::update`, then Iced rebuilds `App::view`.
+  The widget builder reads the live `SharedContext`, so `{shared.*}`
+  bindings always render the current value — no refresh trigger field
+  is needed (the old `_refresh_trigger` workaround is obsolete).
+- `SharedContext::write()` returns a guard that increments the context's
+  version counter when dropped. `shared.version()` (or the
+  `{shared.version}` binding) exposes this counter if you need to
+  detect changes.
+- Shared state survives hot-reload.
+
+#### Conventions the macro validates
+
+The macro reads each discovered view's `.rs` and `.dampen` files and
+fails compilation with an actionable message when:
+
+- `shared_model = "..."` is set but a view module lacks
+  `create_app_state_with_shared` (or `create_app_state` without shared
+  state) — the error shows the exact function template to add;
+- a view module neither uses `inventory_handlers!` nor defines
+  `create_handler_registry` manually;
+- a `.dampen` file references an unknown `goto_*`/`switch_to_*` target.
+
+#### Manual setup (advanced)
+
+For full control (no `#[dampen_app]` macro), see
+`examples/flagship-admin`: create one `SharedContext::new(SharedState::default())`,
+clone it into each view through `AppState::with_shared(document, model, handlers, shared)`,
+and dispatch through `HandlerRegistry::dispatch_with_shared` passing
+`&shared as &dyn Any`. Handlers are registered with
+`register_with_shared` / `register_with_value_and_shared`
+(closure argument order: `|model, value, shared|`) or
+`register_with_command_and_shared`.
+
+#### Complete working example
 
 ```bash
-dampen run -p macro-shared-state
+cargo run -p macro-shared-state
 ```
 
----
-
-#### Manual Setup (Advanced)
-
-1. **Define your shared state model** in `src/shared.rs`:
-
-```rust
-use dampen_macros::UiModel;
-use serde::{Deserialize, Serialize};
-
-#[derive(Clone, Default, UiModel, Serialize, Deserialize)]
-pub struct SharedState {
-    pub theme: String,
-    pub username: String,
-    pub language: String,
-}
-```
-
-2. **Create SharedContext in main.rs**:
-
-```rust
-use dampen_core::SharedContext;
-use crate::shared::SharedState;
-
-fn main() -> iced::Result {
-    // Create shared context
-    let shared = SharedContext::new(SharedState {
-        theme: "dark".to_string(),
-        username: "Guest".to_string(),
-        language: "en".to_string(),
-    });
-
-    // Initialize views with shared context
-    let window_state = ui::window::create_app_state_with_shared(shared.clone());
-    let settings_state = ui::settings::create_app_state_with_shared(shared.clone());
-
-    // ... rest of application setup
-}
-```
-
-3. **Update AppState constructors** to accept shared context:
-
-```rust
-// In src/ui/window.rs
-pub fn create_app_state_with_shared(
-    shared: SharedContext<SharedState>
-) -> AppState<Model, SharedState> {
-    let document = _window::document();
-    let handlers = create_handler_registry();
-    AppState::with_handlers(document, handlers)
-        .with_shared_context(shared)
-}
-```
-
-4. **Use `{shared.field}` bindings** in your XML:
-
-```xml
-<!-- src/ui/window.dampen -->
-<dampen>
-    <column padding="40" spacing="20">
-        <text value="Welcome, {shared.username}!" size="24" />
-        <text value="Theme: {shared.theme}" size="16" />
-        <text value="Language: {shared.language}" size="16" />
-    </column>
-</dampen>
-```
-
-5. **Create handlers that modify shared state**:
-
-```rust
-// In src/ui/settings.rs
-pub fn create_handler_registry() -> HandlerRegistry {
-    let mut registry = HandlerRegistry::new();
-
-    registry.register_with_value_and_shared(
-        "change_theme",
-        |_model: &mut dyn Any, shared: &dyn Any, theme: String| {
-            if let Some(s) = shared.downcast_ref::<SharedContext<SharedState>>() {
-                s.write(|state| {
-                    state.theme = theme;
-                });
-            }
-        }
-    );
-
-    registry
-}
-```
-
-#### Binding Syntax
-
-**Local model bindings** (view-specific state):
-```xml
-<text value="{message}" />          <!-- Local to this view -->
-<text value="{user.email}" />       <!-- Nested local field -->
-```
-
-**Shared state bindings** (cross-view state):
-```xml
-<text value="{shared.theme}" />     <!-- Shared across all views -->
-<text value="{shared.username}" />  <!-- Shared user data -->
-```
-
-You can mix both in the same view:
-```xml
-<column>
-    <text value="Hello, {shared.username}!" />  <!-- Shared -->
-    <text value="{local_message}" />            <!-- Local -->
-</column>
-```
-
-#### Handler Variants for Shared State
-
-**Simple handler with shared access** (read-only):
-```rust
-registry.register_with_shared(
-    "display_theme",
-    |model: &mut dyn Any, shared: &dyn Any| {
-        if let Some(s) = shared.downcast_ref::<SharedContext<SharedState>>() {
-            let theme = s.read(|state| state.theme.clone());
-            // Use theme value...
-        }
-    }
-);
-```
-
-**Value handler with shared access** (receives input + shared state):
-```rust
-registry.register_with_value_and_shared(
-    "update_preference",
-    |model: &mut dyn Any, shared: &dyn Any, value: String| {
-        if let Some(s) = shared.downcast_ref::<SharedContext<SharedState>>() {
-            s.write(|state| {
-                state.theme = value;
-            });
-        }
-    }
-);
-```
-
-**Command handler with shared access** (async operations):
-```rust
-registry.register_with_command_and_shared(
-    "save_settings",
-    |model: &mut dyn Any, shared: &dyn Any| -> Box<dyn Any> {
-        if let Some(s) = shared.downcast_ref::<SharedContext<SharedState>>() {
-            let state = s.read(|s| s.clone());
-            // Return async task to save settings...
-        }
-        Box::new(iced::Task::none())
-    }
-);
-```
-
-#### Passing Parameters to Handlers
-
-Handlers can receive parameters from XML using the colon syntax `handler_name:parameter`.
-
-**String literal parameters** (for constant values):
-```xml
-<!-- Use single or double quotes for string literals -->
-<button label="Light Theme" on_click="change_theme:'Light'" />
-<button label="Dark Theme" on_click="change_theme:'Dark'" />
-<button label="Alice" on_click="set_username:'Alice'" />
-```
-
-**Field reference parameters** (from model or loop context):
-```xml
-<!-- No quotes - references a field from the model -->
-<button label="Save" on_click="save_value:{current_id}" />
-
-<!-- In a for loop, reference loop item fields -->
-<for expr="items" var="item">
-    <button label="Edit" on_click="edit_item:{item.id}" />
-    <button label="Delete" on_click="delete_item:{item.id}" />
-</for>
-```
-
-**Important:**
-- ✅ Use **quotes** for string literals: `on_click="handler:'value'"`
-- ✅ Use **braces** for field references: `on_click="handler:{field}"`
-- ❌ Without quotes, `light` is treated as a field name (and will be empty if not found)
-- ❌ Without braces, `{item.id}` won't be resolved from loop context
-
-**Example handler implementation:**
-```rust
-registry.register_with_value_and_shared(
-    "change_theme",
-    |model: &mut dyn Any, value: Box<dyn Any>, shared: &dyn Any| {
-        if let (Some(s), Ok(theme)) = (
-            shared.downcast_ref::<SharedContext<SharedState>>(),
-            value.downcast::<String>(),
-        ) {
-            s.write(|state| {
-                state.theme = *theme;  // theme is a Box<String>
-            });
-        }
-    },
-);
-```
-
-#### Thread Safety
-
-`SharedContext<S>` is **thread-safe** and uses `Arc<RwLock<S>>` internally:
-- **Multiple readers** can access shared state simultaneously
-- **Single writer** blocks until all readers finish
-- **Clone-friendly** - cloning creates a new reference to the same data
-- **Sub-microsecond** access time (no performance concerns)
-
-#### Hot-Reload Preservation
-
-Shared state **survives hot-reload** automatically:
-- Local view state (AppState<M>) resets on XML changes
-- Shared state (SharedContext<S>) persists across reloads
-- User preferences remain intact during development
-
-```rust
-// Hot-reload keeps shared state alive
-s.write(|state| state.theme = "dark".to_string());
-// Edit .dampen file and save...
-// theme is still "dark" after reload! ✅
-```
-
-#### Complete Example
-
-See the `macro-shared-state` example for a full working application:
-
-```bash
-# Run the macro-based shared state example (recommended)
-dampen run -p macro-shared-state
-```
-
-**Project structure:**
-```
-examples/macro-shared-state/
-├── src/
-│   ├── main.rs           # App with #[dampen_app(shared_model = "SharedState")]
-│   ├── shared.rs         # SharedState model
-│   └── ui/
-│       ├── window.rs     # Main view (displays shared state)
-│       ├── window.dampen
-│       ├── settings.rs   # Settings view (modifies shared state)
-│       └── settings.dampen
-```
-
-**Key features demonstrated:**
-- Using `shared_model` attribute for automatic setup (zero boilerplate!)
-- Reading shared state with `{shared.field}` bindings
-- Modifying shared state from handlers
-- View switching with persistent shared state
-- Hot-reload preservation of shared state
-
-#### Best Practices
-
-1. **Keep shared state minimal** - Only share data truly needed across views
-2. **Use local state for view-specific data** - Don't over-share
-3. **Clone on read for expensive operations** - Minimize lock duration
-4. **Batch writes when possible** - Multiple writes in one `write()` call
-5. **Document shared fields** - Make cross-view dependencies clear
-
-#### Backward Compatibility
-
-Shared state is **100% opt-in**:
-- Existing apps work unchanged
-- AppState<M> defaults to AppState<M, ()>
-- No breaking changes to API
-- {field} bindings still work as before
+`examples/macro-shared-state` is the reference: two views, shared
+username/theme/notification counter, auto-registered handlers, built-in
+`goto_settings` / `goto_window` navigation, and headless tests in
+`src/main.rs` driving `update()` directly.
 
 #### Troubleshooting
 
-**Error: "{shared.field} renders empty"**
-- Ensure AppState has shared_context set via `with_shared_context()`
-- Check SharedContext is cloned correctly when passing to views
-- Verify field name matches SharedState struct
+**`{shared.field}` renders empty** — the view's `AppState` must be
+built with `AppState::with_shared(...)` and `shared_model` must match
+the type in `src/shared.rs`; check the field name against the derived
+`UiModel`.
 
-**Error: "Handlers not modifying shared state"**
-- Use `s.write(|state| ...)` not `s.read(|state| ...)`
-- Ensure downcast succeeds: `if let Some(s) = ...`
-- Check handler is registered with `_and_shared` variant
+**A handler never runs** — `#[ui_handler]` functions only get
+registered if they are listed in `inventory_handlers! { ... }` in the
+same module (which generates `create_handler_registry`). Unknown
+handler names are reported on stderr at runtime; validate ahead with
+`dampen check --handlers <registry.json>`.
 
-**Issue: "Views don't update when shared state changes"**
+**Shared state does not appear to update** — write through
+`shared.write()` (not by mutating a copied value); don't cache shared
+values in a local model field unless you intend to; `{shared.x}` reads
+live on each render.
 
-This is an Iced framework limitation: **modifying state doesn't automatically trigger re-renders**.
-
-**Solution**: Add a dummy trigger field to force re-renders:
-
-```rust
-#[derive(Default, UiModel, Clone)]
-pub struct Model {
-    #[ui_skip]  // Don't expose to UI bindings
-    _refresh_trigger: usize,
-}
-
-// In handlers that modify shared state:
-registry.register_with_value_and_shared(
-    "update_theme",
-    |model: &mut dyn Any, value: Box<dyn Any>, shared: &dyn Any| {
-        if let (Some(m), Some(s), Ok(theme)) = (
-            model.downcast_mut::<Model>(),
-            shared.downcast_ref::<SharedContext<SharedState>>(),
-            value.downcast::<String>(),
-        ) {
-            // Modify shared state
-            let mut guard = s.write();
-            guard.theme = *theme;
-            
-            // Trigger re-render by modifying local model
-            m._refresh_trigger = m._refresh_trigger.wrapping_add(1);
-        }
-    }
-);
-```
-
-**Why this works**:
-- Iced checks if the local model changed (via PartialEq/Clone)
-- Incrementing `_refresh_trigger` makes the model "different"
-- Iced re-renders the view, picking up the new shared state values
-
-**See**: `examples/macro-shared-state/src/ui/settings.rs` for a complete example
-
-**Error: "Shared state resets on hot-reload"**
-- This should not happen! File a bug report if it does
-- Verify you're using `dampen run` (dev mode)
+**"must define `create_app_state_with_shared`" / "unknown navigation
+target"** — follow the template in the compiler message.
 
 ---
 

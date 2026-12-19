@@ -1,6 +1,6 @@
 // Auto-loaded UI module for styling example.
 
-use ::dampen::{AppState, HandlerRegistry};
+use ::dampen::AppState;
 use dampen::{UiModel, dampen_ui, inventory_handlers, ui_handler};
 use serde::{Deserialize, Serialize};
 
@@ -53,36 +53,4 @@ pub fn create_app_state() -> AppState<Model> {
     let document = _app::document();
     let handler_registry = create_handler_registry();
     AppState::with_handlers(document, handler_registry)
-}
-
-pub fn create_handler_registry() -> HandlerRegistry {
-    let registry = HandlerRegistry::new();
-
-    registry.register_simple("increment", |model: &mut dyn std::any::Any| {
-        if let Some(m) = model.downcast_mut::<Model>() {
-            increment(m);
-        }
-    });
-
-    registry.register_simple("decrement", |model: &mut dyn std::any::Any| {
-        if let Some(m) = model.downcast_mut::<Model>() {
-            decrement(m);
-        }
-    });
-
-    registry.register_simple("reset", |model: &mut dyn std::any::Any| {
-        if let Some(m) = model.downcast_mut::<Model>() {
-            reset(m);
-        }
-    });
-
-    registry.register_with_value("update_name", |model: &mut dyn std::any::Any, value| {
-        if let Some(m) = model.downcast_mut::<Model>()
-            && let Ok(name) = value.downcast::<String>()
-        {
-            update_name(m, *name);
-        }
-    });
-
-    registry
 }

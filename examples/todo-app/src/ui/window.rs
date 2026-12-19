@@ -3,7 +3,7 @@
 //! This module contains the data model, handlers, and business logic for a todo
 //! application that supports task creation, editing, completion, and filtering.
 
-use ::dampen::{AppState, BindingValue, HandlerRegistry, ToBindingValue};
+use ::dampen::{AppState, BindingValue, ToBindingValue};
 use dampen::{UiModel, dampen_ui, inventory_handlers, ui_handler};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -357,110 +357,4 @@ pub fn create_app_state() -> AppState<Model> {
     let mut state = AppState::with_handlers(document, handler_registry);
     state.model = model;
     state
-}
-
-/// Creates and populates the handler registry with all UI event handlers.
-///
-/// Registers the following handlers:
-/// - `input_changed`: Updates input field text
-/// - `create_task`: Creates a new task
-/// - `delete_task`: Deletes a task by ID
-/// - `toggle_task`: Toggles task completion status
-/// - `filter`: Changes the active filter
-/// - `edit_task`: Enters edit mode for a task
-/// - `save_edit`: Saves the edited task description
-/// - `cancel_edit`: Cancels the active edit
-/// - `update_edit_text`: Updates the edit input text
-///
-/// # Returns
-///
-/// A fully configured `HandlerRegistry`.
-pub fn create_handler_registry() -> HandlerRegistry {
-    let registry = HandlerRegistry::new();
-
-    registry.register_with_value(
-        "input_changed",
-        |model: &mut dyn std::any::Any, value: Box<dyn std::any::Any>| {
-            if let Some(m) = model.downcast_mut::<Model>()
-                && let Ok(s) = value.downcast::<String>()
-            {
-                input_changed(m, *s);
-            }
-        },
-    );
-
-    registry.register_simple("create_task", |model: &mut dyn std::any::Any| {
-        if let Some(m) = model.downcast_mut::<Model>() {
-            create_task(m);
-        }
-    });
-
-    registry.register_with_value(
-        "delete_task",
-        |model: &mut dyn std::any::Any, value: Box<dyn std::any::Any>| {
-            if let Some(m) = model.downcast_mut::<Model>()
-                && let Ok(s) = value.downcast::<String>()
-            {
-                delete_task(m, *s);
-            }
-        },
-    );
-
-    registry.register_with_value(
-        "toggle_task",
-        |model: &mut dyn std::any::Any, value: Box<dyn std::any::Any>| {
-            if let Some(m) = model.downcast_mut::<Model>()
-                && let Ok(s) = value.downcast::<String>()
-            {
-                toggle_task(m, *s);
-            }
-        },
-    );
-
-    registry.register_with_value(
-        "filter_changed",
-        |model: &mut dyn std::any::Any, value: Box<dyn std::any::Any>| {
-            if let Some(m) = model.downcast_mut::<Model>()
-                && let Ok(s) = value.downcast::<String>()
-            {
-                filter_changed(m, *s);
-            }
-        },
-    );
-
-    registry.register_with_value(
-        "edit_task",
-        |model: &mut dyn std::any::Any, value: Box<dyn std::any::Any>| {
-            if let Some(m) = model.downcast_mut::<Model>()
-                && let Ok(s) = value.downcast::<String>()
-            {
-                edit_task(m, *s);
-            }
-        },
-    );
-
-    registry.register_simple("save_edit", |model: &mut dyn std::any::Any| {
-        if let Some(m) = model.downcast_mut::<Model>() {
-            save_edit(m);
-        }
-    });
-
-    registry.register_simple("cancel_edit", |model: &mut dyn std::any::Any| {
-        if let Some(m) = model.downcast_mut::<Model>() {
-            cancel_edit(m);
-        }
-    });
-
-    registry.register_with_value(
-        "update_edit_text",
-        |model: &mut dyn std::any::Any, value: Box<dyn std::any::Any>| {
-            if let Some(m) = model.downcast_mut::<Model>()
-                && let Ok(s) = value.downcast::<String>()
-            {
-                update_edit_text(m, *s);
-            }
-        },
-    );
-
-    registry
 }

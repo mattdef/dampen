@@ -2,10 +2,7 @@
 //
 // This file is automatically compiled and loads the corresponding window.dampen XML file.
 
-// Uncomment this to enable view switching (after uncommenting SwitchToView in main.rs)
-// use crate::{CurrentView, Message};
-
-use ::dampen::{AppState, HandlerRegistry};
+use ::dampen::AppState;
 use dampen::{UiModel, dampen_ui, inventory_handlers, ui_handler};
 use serde::{Deserialize, Serialize};
 
@@ -20,39 +17,27 @@ pub struct Model {
     pub message: String,
 }
 
-/// Create the AppState for the hello-world example.
-pub fn create_app_state() -> AppState<Model> {
-    let document = _app::document();
-    let handler_registry = create_handler_registry();
-    AppState::with_handlers(document, handler_registry)
-}
-
 /// Example handler - updates the message
 #[ui_handler]
 pub fn greet(model: &mut Model) {
     model.message = "It's a good start !".to_string();
 }
 
-// Declare all handlers in this module for build-time code generation
+// Declare all handlers in this module for build-time code generation.
+// `inventory_handlers!` also generates `create_handler_registry()`, which
+// auto-registers every #[ui_handler] function listed here.
 inventory_handlers! {
     greet
 }
 
-/// Create and configure the handler registry.
-pub fn create_handler_registry() -> HandlerRegistry {
-    let registry = HandlerRegistry::new();
-
-    // Register the greet handler
-    registry.register_simple("greet", |model: &mut dyn std::any::Any| {
-        if let Some(m) = model.downcast_mut::<Model>() {
-            greet(m);
-        }
-    });
-
-    // Example: Switch to another view (uncomment after adding a second view)
-    // registry.register_with_command("switch_to_settings", |_model: &mut dyn std::any::Any| {
-    //     Box::new(iced::Task::done(Message::SwitchToView(CurrentView::Settings)))
-    // });
-
-    registry
+/// Create the AppState for this application.
+pub fn create_app_state() -> AppState<Model> {
+    let document = _app::document();
+    let handler_registry = create_handler_registry();
+    AppState::with_handlers(document, handler_registry)
 }
+
+// To switch views from XML, add another `src/ui/<name>.dampen` + `.rs`
+// (e.g. `dampen add --ui settings`) and use a built-in navigation handler
+// in the XML: <button label="Settings" on_click="switch_to_settings" />
+// (also `goto_settings`). No Rust handler is needed for navigation.

@@ -45,7 +45,14 @@ pub fn dampen_ui(attr: TokenStream, item: TokenStream) -> TokenStream {
 
 /// Attribute macro to mark UI event handlers.
 ///
-/// This macro emits metadata for build-time code generation and handler validation.
+/// This macro emits metadata for build-time code generation and, for canonical
+/// handler signatures, a hidden auto-registration function used by
+/// `inventory_handlers!` (which generates `create_handler_registry()`).
+/// Supported forms: `fn(&mut Model)`, `fn(&mut Model, value: String | &str)`,
+/// `fn(&mut Model, &SharedContext<S>)`,
+/// `fn(&mut Model, value: String, &SharedContext<S>)`, plus `iced::Task`
+/// command variants (with/without shared). Other signatures get a compile
+/// error listing these forms.
 ///
 /// # Example
 ///
@@ -112,7 +119,8 @@ pub fn dampen_app(attr: TokenStream, item: TokenStream) -> TokenStream {
 ///
 /// This macro must be used in any module that contains `#[ui_handler]` functions
 /// when building with the `codegen` feature. It creates a constant that the build
-/// script can use to discover available handlers.
+/// script can use to discover available handlers, and generates
+/// `create_handler_registry()` which auto-registers every listed handler.
 ///
 /// # Convention
 ///
