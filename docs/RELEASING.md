@@ -13,14 +13,16 @@ versions are immutable, the whole set is re-released as **0.3.3**
 (workspace version bump). The `dampen new` template already expects
 the crates.io version dependency (`{{DAMPEN_VERSION}}` → 0.3.3).
 
-**0.3.4 (pending publish):** contains the multi-view / shared-state
-simplification (`#[ui_handler]` auto-registration, generated
-`create_handler_registry()`, built-in `goto_*`/`switch_to_*` navigation,
-macro convention validation, `SharedContext::version()`). Publish with
-the same order as below (`dampen-core`, `dampen-macros`, `dampen-iced`,
-`dampen-dev`, `dampen`, `dampen-cli`); `dampen new` templates already
-substitute the workspace version, so they will require `dampen = "0.3.4"`
-once published.
+**0.3.4 (published and verified 2026-12-19):** contains the
+multi-view / shared-state simplification (`#[ui_handler]`
+auto-registration, generated `create_handler_registry()`, built-in
+`goto_*`/`switch_to_*` navigation, macro convention validation,
+`SharedContext::version()`). All six crates published at 0.3.4 in order
+(`dampen-core`, `dampen-macros`, `dampen-iced`, `dampen-dev`, `dampen`,
+`dampen-cli`). Verified: a fresh `dampen new` scaffold resolves
+`dampen = "0.3.4"` from crates.io and compiles in interpreted and
+codegen modes; `dampen add --ui settings` activates multi-view and the
+project still compiles warning-free.
 
 **Verified 2026-12-19:** all six crates published at 0.3.3
 (`dampen-core`, `dampen-macros`, `dampen-iced`, `dampen-dev`,
