@@ -35,7 +35,8 @@ pub struct ReleaseArgs {
 /// - **Release Mode**: Compile-time code generation with full optimizations
 /// - Zero runtime overhead for maximum performance
 /// - Ideal for production deployments
-/// - Requires build.rs for code generation
+/// - Regenerates committed `src/ui_generated.rs` before building (unless the
+///   project still uses the legacy `build.rs` flow)
 ///
 /// # Examples
 ///

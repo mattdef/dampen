@@ -3,15 +3,14 @@ name = "theming"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.90"
-build = "build.rs"
+
+[package.metadata.dampen]
+persistence_app_name = "dampen-theming"
 
 [dependencies]
 dampen = { workspace = true }
 iced = { workspace = true }
 serde = { workspace = true }
-
-[build-dependencies]
-dampen = { workspace = true }
 
 [features]
 default = ["interpreted"]

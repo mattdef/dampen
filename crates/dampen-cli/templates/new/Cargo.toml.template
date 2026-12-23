@@ -2,17 +2,13 @@
 name = "{{PROJECT_NAME}}"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.88"
-build = "build.rs"
+rust-version = "1.90"
 
 [dependencies]
 dampen = "{{DAMPEN_VERSION}}"
 iced = "{{ICED_VERSION}}"
 serde = { version = "{{SERDE_VERSION}}", features = ["derive"] }
 serde_json = "{{SERDE_JSON_VERSION}}"
-
-[build-dependencies]
-dampen = "{{DAMPEN_VERSION}}"
 
 [features]
 default = ["interpreted"]

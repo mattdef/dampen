@@ -29,6 +29,9 @@ pub enum Commands {
     /// Validate .dampen files without building
     Check(commands::CheckArgs),
 
+    /// Generate committed UI code (src/ui_generated.rs) without building
+    Codegen(commands::CodegenArgs),
+
     /// Inspect IR or generated code
     Inspect(commands::InspectArgs),
 
@@ -53,6 +56,7 @@ pub fn run() {
         Commands::Add(args) => commands::add_execute(&args),
         Commands::Build(args) => commands::build_execute(&args).map_err(|e| e.to_string()),
         Commands::Check(args) => commands::check_execute(&args).map_err(|e| e.to_string()),
+        Commands::Codegen(args) => commands::codegen_execute(&args),
         Commands::Inspect(args) => commands::inspect_execute(&args),
         Commands::New(args) => commands::new_execute(&args),
         Commands::Release(args) => commands::release_execute(&args),

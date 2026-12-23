@@ -94,6 +94,9 @@ jobs:
       - name: Cache dependencies
         uses: Swatinem/rust-cache@v2
 
+      - name: Verify committed UI code is up to date
+        run: cargo run --locked -p xtask -- codegen --check
+
       - name: Check every supported example in codegen mode
         run: |
           cargo check -p hello-world --no-default-features --features codegen --locked

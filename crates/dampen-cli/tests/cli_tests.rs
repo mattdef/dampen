@@ -38,17 +38,6 @@ interpreted = []
     )
     .unwrap();
 
-    // Create build.rs
-    let build_rs = r#"
-fn main() {
-    #[cfg(feature = "codegen")]
-    {
-        println!("cargo:warning=Codegen mode active");
-    }
-}
-"#;
-    fs::write(project_path.join("build.rs"), build_rs).unwrap();
-
     project_path
 }
 
@@ -83,12 +72,11 @@ fn test_build_command_requires_cargo_toml() {
 }
 
 #[test]
-fn test_build_command_warns_if_no_build_rs() {
-    // Test that build command provides helpful message if build.rs is missing
+fn test_codegen_does_not_require_build_rs() {
+    // Codegen mode no longer depends on a build.rs file.
     let temp_dir = TempDir::new().unwrap();
     let project_path = temp_dir.path();
 
-    // Create minimal Cargo.toml but no build.rs
     fs::write(
         project_path.join("Cargo.toml"),
         "[package]\nname = \"test\"\nversion = \"0.1.0\"\nedition = \"2024\"",
@@ -99,8 +87,6 @@ fn test_build_command_warns_if_no_build_rs() {
         !project_path.join("build.rs").exists(),
         "Test project should not have build.rs"
     );
-
-    // Expected: Command should warn about missing build.rs for codegen mode
 }
 
 /// Helper test to verify CLI binary exists

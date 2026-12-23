@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-23
+
+### Added
+
+- **`dampen codegen`**: explicit codegen command that writes a committed, formatted `src/ui_generated.rs`. `dampen build --release`, `dampen release`, and `dampen run --release` regenerate it before building; `dampen new` and `dampen add` keep it in sync. `dampen codegen --check` verifies freshness.
+- **Shared project generator** (`dampen-core::codegen::project`): single implementation of view scanning, theme/shared detection, handler extraction, single/multi-view generation, deterministic output formatting, and `[package.metadata.dampen]` support.
+- **Workspace `xtask`**: `cargo xtask codegen [--check]` regenerates/checks all codegen-capable examples; CI and `cargo test --workspace` enforce freshness.
+
+### Changed
+
+- **Breaking: codegen no longer runs in `build.rs`**: all example build scripts and build-dependencies are removed, and `dampen new` scaffolds projects without a build script. Generated code is committed under `src/ui_generated.rs` and included with `include!("ui_generated.rs")`. Projects still using a legacy `build.rs` remain supported by the CLI fallback during release builds.
+- Generated theme/style output ordering is deterministic (sorted style classes and fixed state ordering).
+
 ## [0.3.5] - 2026-12-19
 
 ### Added
@@ -465,7 +478,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Getting started guide
 - API documentation
 
-[Unreleased]: https://github.com/mattdef/dampen/compare/v0.3.5...HEAD
+[Unreleased]: https://github.com/mattdef/dampen/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/mattdef/dampen/releases/tag/v4.0.0
 [0.3.5]: https://github.com/mattdef/dampen/releases/tag/v0.3.5
 [0.3.4]: https://github.com/mattdef/dampen/releases/tag/v0.3.4
 [0.3.3]: https://github.com/mattdef/dampen/releases/tag/v0.3.3

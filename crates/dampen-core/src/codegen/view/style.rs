@@ -150,7 +150,12 @@ pub(super) fn generate_dynamic_class_style(
             // Generate match arms only for button-compatible style classes
             // (those with state variants, which generate fn(theme, status) -> button::Style)
             let mut match_arms = Vec::new();
-            for (class_name, style_class) in style_classes.iter() {
+            let mut class_names: Vec<&String> = style_classes.keys().collect();
+            class_names.sort();
+            for class_name in class_names {
+                let Some(style_class) = style_classes.get(class_name) else {
+                    continue;
+                };
                 // Only include classes that have state variants (button styles)
                 if !style_class.state_variants.is_empty() {
                     let style_fn = format_ident!("style_{}", class_name.replace('-', "_"));
@@ -177,7 +182,12 @@ pub(super) fn generate_dynamic_class_style(
             // For checkboxes, map checkbox status to button status
             // Only use style classes with state variants
             let mut checkbox_match_arms = Vec::new();
-            for (class_name, style_class) in style_classes.iter() {
+            let mut class_names: Vec<&String> = style_classes.keys().collect();
+            class_names.sort();
+            for class_name in class_names {
+                let Some(style_class) = style_classes.get(class_name) else {
+                    continue;
+                };
                 if !style_class.state_variants.is_empty() {
                     let style_fn = format_ident!("style_{}", class_name.replace('-', "_"));
                     let class_lit = proc_macro2::Literal::string(class_name);
@@ -215,7 +225,12 @@ pub(super) fn generate_dynamic_class_style(
             // For other widgets (container, etc.), use container style functions
             // Only include classes without state variants (container styles)
             let mut container_match_arms = Vec::new();
-            for (class_name, style_class) in style_classes.iter() {
+            let mut class_names: Vec<&String> = style_classes.keys().collect();
+            class_names.sort();
+            for class_name in class_names {
+                let Some(style_class) = style_classes.get(class_name) else {
+                    continue;
+                };
                 if style_class.state_variants.is_empty() {
                     let style_fn = format_ident!("style_{}", class_name.replace('-', "_"));
                     let class_lit = proc_macro2::Literal::string(class_name);
@@ -257,10 +272,18 @@ pub(super) fn generate_state_style_match(
 ) -> Result<TokenStream, crate::codegen::CodegenError> {
     use crate::ir::theme::WidgetState;
 
-    // Collect all state variants
+    // Collect all state variants in a deterministic order
     let mut state_arms = Vec::new();
 
-    for (state, state_props) in &style_class.state_variants {
+    for state in [
+        WidgetState::Hover,
+        WidgetState::Focus,
+        WidgetState::Active,
+        WidgetState::Disabled,
+    ] {
+        let Some(state_props) = style_class.state_variants.get(&state) else {
+            continue;
+        };
         let state_variant = match state {
             WidgetState::Hover => quote! { ::dampen::ir::WidgetState::Hover },
             WidgetState::Focus => quote! { ::dampen::ir::WidgetState::Focus },

@@ -378,8 +378,10 @@ pub fn generate_multi_view_application(
         "Message",
     );
 
-    let style_fn_idents: Vec<syn::Ident> = style_classes
-        .keys()
+    let mut style_class_names: Vec<&String> = style_classes.keys().collect();
+    style_class_names.sort();
+    let style_fn_idents: Vec<syn::Ident> = style_class_names
+        .iter()
         .map(|class_name| format_ident!("style_{}", class_name.replace(['-', ':'], "_")))
         .collect();
 

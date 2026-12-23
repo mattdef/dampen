@@ -3,7 +3,6 @@ name = "widget-showcase"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.90"
-build = "build.rs"
 publish = false
 
 [dependencies]
@@ -11,9 +10,6 @@ dampen = { workspace = true }
 iced = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-
-[build-dependencies]
-dampen = { workspace = true }
 
 [features]
 default = ["interpreted"]

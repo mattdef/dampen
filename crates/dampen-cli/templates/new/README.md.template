@@ -7,6 +7,7 @@ share data through `SharedState`, fully wired from the start.
 
 ```bash
 dampen run            # interpreted mode with hot-reload
+dampen codegen        # regenerate committed src/ui_generated.rs
 dampen build --release  # production build (multi-view codegen)
 ```
 
@@ -36,10 +37,10 @@ theme survives view switches.
 {{PROJECT_NAME}}/
 ├── Cargo.toml
 ├── README.md
-├── build.rs                 # codegen (single & multi-view)
 ├── src/
 │   ├── main.rs              # #[dampen_app(shared_model = "SharedState")]
 │   ├── shared.rs            # SharedState (username, notification_count)
+│   ├── ui_generated.rs      # generated code, committed (dampen codegen)
 │   └── ui/
 │       ├── mod.rs
 │       ├── window.rs        # greet / read_shared handlers

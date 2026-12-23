@@ -1,6 +1,6 @@
-//! Handler inventory extraction for build scripts
+//! Handler inventory extraction for project code generation
 //!
-//! This module provides utilities for build.rs scripts to extract handler metadata
+//! This module provides utilities for the code generator to extract handler metadata
 //! from Rust source files that use the `inventory_handlers!` macro.
 
 use crate::HandlerSignature;

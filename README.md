@@ -53,7 +53,8 @@ Dampen allows you to define your user interface in XML and render it via Iced.
 - ✅ **Dual-mode architecture**: Hot-reload for development, codegen for production
 - ✅ **Hot-reload support**: See UI changes instantly without recompiling
 
-> **Codegen status (0.3.5):** compile-time code generation supports single-view
+> **Codegen status (4.0.0):** `dampen codegen` generates a committed
+> `src/ui_generated.rs`; compile-time code generation supports single-view
 > applications, multi-view applications (`goto_<view>` / `switch_to_<view>`
 > navigation) and shared state (`{shared.*}` bindings + shared handlers).
 > Responsive breakpoint attributes are parsed but applied by neither
@@ -319,9 +320,10 @@ dampen release
 
 **How it works:**
 
-1. `build.rs` processes `.dampen` files at compile time
-2. Generated Rust code embedded via macros
-3. No runtime XML parsing required
+1. `dampen codegen` (or `dampen build --release`) generates static Rust code into `src/ui_generated.rs`
+2. The generated file is committed and included at compile time (`include!("ui_generated.rs")`)
+3. CI verifies the committed output is up to date via `cargo xtask codegen --check`
+4. No runtime XML parsing required
 
 > **Codegen coverage:** validated in CI for the single-view examples
 > (`hello-world`, `counter`, `styling`, `theming`, `todo-app`) and for the
@@ -401,8 +403,11 @@ See the [examples/](examples/) directory for progressive demonstrations:
 ## CLI Commands
 
 ```bash
-# Generate production code
-dampen build --ui ui --output src/ui_generated.rs
+# Generate production code (src/ui_generated.rs)
+dampen codegen
+
+# Verify committed code is up to date
+dampen codegen --check
 
 # Validate UI files without running
 dampen check --ui ui

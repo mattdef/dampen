@@ -577,7 +577,11 @@ dampen inspect --file src/ui/window.dampen --format json
 ### Build for Production
 
 ```bash
-dampen build --ui ui --output src/ui_generated.rs
+# Regenerate src/ui_generated.rs after editing .dampen files
+dampen codegen
+
+# Or build directly in production codegen mode (regenerates first)
+dampen build --release
 ```
 
 ---

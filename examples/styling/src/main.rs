@@ -69,7 +69,7 @@ mod ui;
 
 // Include the generated code (contains Message enum, update/view functions, etc.)
 #[cfg(all(feature = "codegen", not(feature = "interpreted")))]
-include!(concat!(env!("OUT_DIR"), "/ui_generated.rs"));
+include!("ui_generated.rs");
 
 #[cfg(all(feature = "codegen", not(feature = "interpreted")))]
 pub fn main() -> iced::Result {

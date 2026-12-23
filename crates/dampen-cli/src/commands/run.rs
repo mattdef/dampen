@@ -101,22 +101,10 @@ pub fn execute(args: &RunArgs) -> Result<(), String> {
 
     // For release mode, we need to build first then run
     if args.release {
-        // Check build.rs exists for codegen mode
-        // If package is specified, also check in examples/ directory
-        let build_rs_exists = Path::new("build.rs").exists()
-            || args
-                .package
-                .as_ref()
-                .is_some_and(|pkg| Path::new("examples").join(pkg).join("build.rs").exists());
-
-        if !build_rs_exists {
-            return Err(
-                "build.rs not found. Codegen mode requires build.rs for code generation.\n\
-                 Tip: Use 'dampen run' (without --release) for interpreted mode,\n\
-                 or ensure you're in the correct project directory."
-                    .to_string(),
-            );
-        }
+        // Regenerate committed UI code before the release build (legacy
+        // build.rs projects keep using their build script).
+        let root = crate::commands::codegen::resolve_project_root(args.package.as_deref())?;
+        crate::commands::codegen::ensure_generated_for_release(&root, args.verbose)?;
 
         // Build in release mode with codegen
         let mut build_cmd = Command::new("cargo");

@@ -71,10 +71,10 @@ This creates a complete project structure:
 ```
 my-app/
 ├── Cargo.toml              # Project dependencies
-├── build.rs                # Code generation (XML → Rust)
 ├── README.md               # Getting started guide
 ├── src/
 │   ├── main.rs             # Application entry point
+│   ├── ui_generated.rs     # Generated codegen output (committed)
 │   └── ui/
 │       ├── mod.rs          # UI module exports
 │       ├── window.rs       # UI model and handlers
@@ -287,9 +287,10 @@ dampen release                # Alias for build --release
 cargo run -p counter
 cargo build -p hello-world
 
-# Development/testing codegen mode
+# Regenerate committed UI code, then build in codegen mode
+cargo xtask codegen
 cargo build -p todo-app --release --no-default-features --features codegen
-cargo run -p widget-showcase --release --no-default-features --features codegen
+cargo run -p macro-shared-state --release --no-default-features --features codegen
 ```
 
 > **Recommendation**:

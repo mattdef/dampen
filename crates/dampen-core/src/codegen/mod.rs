@@ -6,20 +6,20 @@
 //! # Overview
 //!
 //! Code generation is used in production mode to eliminate runtime parsing:
-//! 1. Parse `.dampen` files at build time
-//! 2. Generate Rust code with `generate_application()`
-//! 3. Include generated code via `include!(concat!(env!("OUT_DIR"), "/ui_generated.rs"))`
+//! 1. Run `dampen codegen` (or `cargo xtask codegen` in this workspace)
+//! 2. `codegen::project::generate_project` parses `.dampen` files and writes
+//!    the committed `src/ui_generated.rs`
+//! 3. Include generated code via `include!("ui_generated.rs")`
 //!
 //! # Example
 //!
 //! ```rust,ignore
-//! // At build time:
-//! let doc = parse(ui_xml)?;
-//! let output = generate_application(&doc, "Model", "Message", &handlers)?;
-//! fs::write("ui_generated.rs", output.code)?;
+//! use dampen_core::codegen::project::generate_project;
 //!
-//! // At runtime:
-//! include!("ui_generated.rs");
+//! generate_project(project_root)?;
+//!
+//! // In the application (codegen mode):
+//! // include!("ui_generated.rs");
 //! // No XML parsing, no runtime overhead!
 //! ```
 //!
@@ -36,6 +36,7 @@ pub mod config;
 pub mod handlers;
 pub mod inventory;
 pub mod multi_view;
+pub mod project;
 pub mod status_mapping;
 pub mod subscription;
 pub mod theme;
@@ -301,6 +302,10 @@ pub fn generate_application(
 use crate::ir::theme::ThemeDocument;
 pub use config::PersistenceConfig;
 pub use multi_view::{MultiViewView, generate_multi_view_application};
+pub use project::{
+    GENERATED_FILE_NAME, ProjectCodegenConfig, ProjectCodegenError, ProjectCodegenReport,
+    check_project, generate_project, resolve_project_config,
+};
 
 /// Generate complete application code with theme and subscription support
 ///

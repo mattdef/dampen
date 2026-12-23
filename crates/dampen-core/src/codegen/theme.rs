@@ -261,8 +261,16 @@ fn generate_state_match_for_button(style_class: &StyleClass) -> TokenStream {
         iced::widget::button::Status::Active => #base_style_expr
     });
 
-    // State overrides
-    for (state, override_style) in &style_class.state_variants {
+    // State overrides (fixed order keeps generated output deterministic)
+    for state in [
+        WidgetState::Hover,
+        WidgetState::Focus,
+        WidgetState::Active,
+        WidgetState::Disabled,
+    ] {
+        let Some(override_style) = style_class.state_variants.get(&state) else {
+            continue;
+        };
         let merged_style = merge_style_properties(&style_class.style, override_style);
         let style_expr = generate_button_style_struct(&merged_style);
 

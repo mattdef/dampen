@@ -240,6 +240,19 @@ pub fn execute(args: &AddArgs) -> Result<(), String> {
     let generated = generate_window_files(&target_path, &window_name, enable_integration)
         .map_err(|e| e.to_string())?;
 
+    // Keep committed codegen output in sync when the project uses it.
+    if project_info
+        .root
+        .join("src")
+        .join("ui_generated.rs")
+        .exists()
+        && let Err(error) = crate::commands::codegen::generate_project_for_root(&project_info.root)
+    {
+        eprintln!(
+            "Warning: failed to regenerate UI code: {error}\n  Run `dampen codegen` to refresh src/ui_generated.rs"
+        );
+    }
+
     // T077: Print success message
     println!("{}", generated.success_message());
 

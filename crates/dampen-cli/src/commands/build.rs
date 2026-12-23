@@ -103,25 +103,15 @@ fn execute_production_build(args: &BuildArgs) -> Result<(), String> {
         eprintln!("Running {} build...", mode);
     }
 
-    // Check build.rs only for codegen mode
-    // If package is specified, also check in examples/ directory
-    let build_rs_exists = Path::new("build.rs").exists()
-        || args
-            .package
-            .as_ref()
-            .is_some_and(|pkg| Path::new("examples").join(pkg).join("build.rs").exists());
-
-    if args.release && !build_rs_exists {
-        return Err(
-            "build.rs not found. Codegen mode requires build.rs for code generation.\n\
-             Tip: Use 'dampen build' (without --release) for interpreted mode,\n\
-             or ensure you're in the correct project directory."
-                .to_string(),
-        );
-    }
-
     if !Path::new("Cargo.toml").exists() {
         return Err("Cargo.toml not found. Are you in a Rust project directory?".to_string());
+    }
+
+    // Codegen mode: regenerate committed UI code before building, unless the
+    // project still uses the legacy build.rs flow.
+    if args.release {
+        let root = crate::commands::codegen::resolve_project_root(args.package.as_deref())?;
+        crate::commands::codegen::ensure_generated_for_release(&root, args.verbose)?;
     }
 
     let mut cmd = Command::new("cargo");
@@ -227,25 +217,14 @@ pub fn execute_release_build(
         eprintln!("Running {} build...", mode);
     }
 
-    // Check build.rs only for codegen mode
-    // If package is specified, also check in examples/ directory
-    let build_rs_exists = Path::new("build.rs").exists()
-        || package
-            .as_ref()
-            .is_some_and(|pkg| Path::new("examples").join(pkg).join("build.rs").exists());
-
-    if !build_rs_exists {
-        return Err(
-            "build.rs not found. Codegen mode requires build.rs for code generation.\n\
-             Tip: Use 'dampen build' (without --release) for interpreted mode,\n\
-             or ensure you're in the correct project directory."
-                .to_string(),
-        );
-    }
-
     if !Path::new("Cargo.toml").exists() {
         return Err("Cargo.toml not found. Are you in a Rust project directory?".to_string());
     }
+
+    // Regenerate committed UI code before the release build (legacy build.rs
+    // projects keep using their build script).
+    let root = crate::commands::codegen::resolve_project_root(package.as_deref())?;
+    crate::commands::codegen::ensure_generated_for_release(&root, verbose)?;
 
     let mut cmd = Command::new("cargo");
     cmd.arg("build");
